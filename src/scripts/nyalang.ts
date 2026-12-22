@@ -306,9 +306,10 @@ export function toNya(text: string): NyaWord[][] {
     const real = s.clauses;
     real.forEach((c, i) => {
       const n = real[i + 1]; const pred = c.verb || c.q || c.pred || c.place;
-      const chain = n && pred && (n.verb || n.q || n.pred || n.place) && n.join !== 'but' && n.join !== 'or';
-      const w = clause(c, chain ? ['rer'] : [], x);
-      out.push(...w); if (n && w.length) out.push(punct(','));
+      const chain = n && pred && !c.box && (n.verb || n.q || n.pred || n.place) && n.join !== 'but' && n.join !== 'or';
+      const or = !!c.box && !!c.verb && n?.join === 'or'; // to be or not to be
+      const w = clause(c, chain ? ['rer'] : or ? ['yur', 'yin'] : [], x);
+      out.push(...w); if (n && w.length && !or) out.push(punct(','));
       if (c.ev) ev = c.ev; if (c.blink && !c.imp) blink = true;
     });
     while (out.length && out[out.length - 1].text === ',') out.pop();

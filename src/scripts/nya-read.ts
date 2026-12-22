@@ -94,9 +94,10 @@ export function parts(w: NyaWord, zh: boolean): Part[] {
 // ---------- into English ----------
 const third = (v: string) => (/(s|x|z|ch|sh|o)$/.test(v) ? v + 'es' : /[^aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : v === 'have' ? 'has' : v + 's');
 const double = (v: string) => (/^[^aeiou]*[aeiou][bdgklmnprt]$/.test(v) && !/(w|x|y)$/.test(v) ? v + v.slice(-1) : v);
-const past = (v: string) => { const [a, ...r] = v.split(' '); return [PAST_OF[a]?.[0] ?? (a.endsWith('e') ? a + 'd' : /[^aeiou]y$/.test(a) ? a.slice(0, -1) + 'ied' : double(a) + 'ed'), ...r].join(' '); };
-const part = (v: string) => { const [a, ...r] = v.split(' '); return [PAST_OF[a]?.[1] ?? past(a), ...r].join(' '); };
-const ing = (v: string) => { const [a, ...r] = v.split(' '); return [(/[^e]e$/.test(a) && a !== 'be' ? a.slice(0, -1) : double(a)) + 'ing', ...r].join(' '); };
+const each = (f: (v: string) => string) => (v: string) => v.split(' or ').map(f).join(' or '); // ate or drank
+const past = (v: string): string => { if (v.includes(' or ')) return each(past)(v); const [a, ...r] = v.split(' '); return [PAST_OF[a]?.[0] ?? (a.endsWith('e') ? a + 'd' : /[^aeiou]y$/.test(a) ? a.slice(0, -1) + 'ied' : double(a) + 'ed'), ...r].join(' '); };
+const part = (v: string): string => { if (v.includes(' or ')) return each(part)(v); const [a, ...r] = v.split(' '); return [PAST_OF[a]?.[1] ?? past(a), ...r].join(' '); };
+const ing = (v: string): string => { if (v.includes(' or ')) return each(ing)(v); const [a, ...r] = v.split(' '); return [(/[^e]e$/.test(a) && a !== 'be' ? a.slice(0, -1) : double(a)) + 'ing', ...r].join(' '); };
 const plural = (n: string) => ({ person: 'people', child: 'children', mouse: 'mice', foot: 'feet', leaf: 'leaves', fish: 'fish', sheep: 'sheep', deer: 'deer', tooth: 'teeth', knife: 'knives', 'I': 'we' } as Record<string, string>)[n] ?? (/(s|x|ch|sh)$/.test(n) ? n + 'es' : /[^aeiou]y$/.test(n) ? n.slice(0, -1) + 'ies' : n + 's');
 const MINE: Record<string, string> = { my: 'mine', your: 'yours', his: 'his', its: 'its', our: 'ours', their: 'theirs' };
 const PREP: Record<string, string> = { wan: 'some of', ron: 'to', win: 'than', rin: 'as', man: 'made of', nin: 'without', pon: 'at', pen: 'at', nen: 'for', yun: 'in', ren: 'through', yan: 'on', yon: 'next to', mon: 'under', run: 'against', wen: 'with', yen: 'like', nan: 'about', ran: 'from', men: 'with', pan: 'hey', ranpen: 'after', ronpen: 'until', ninpen: 'before', yunron: 'into', yanron: 'onto', yinpon: 'between' };
@@ -105,7 +106,8 @@ const PRO: Record<string, [string, string, string]> = { mi: ['I', 'me', 'my'], p
 const MANY: Record<string, [string, string, string]> = { mi: ['we', 'us', 'our'], rami: ['they', 'them', 'their'], rapo: ['they', 'them', 'their'], rama: ['they', 'them', 'their'], rari: ['they', 'them', 'their'], pami: ['you', 'you', 'your'] };
 // Things do not eat or write: with one of these verbs and nobody named, they have it done to them.
 const MONTH = 'January February March April May June July August September October November December'.split(' ');
-const LIVE_TO = new Set('love like hate know help see hear hunt feed scare chase meet visit follow trust understand remember forget wake wash hold catch touch'.split(' '));
+const TEND = new Set('hunt feed water scare chase meet visit follow wake wash hold catch help touch'.split(' '));
+const LIVE_TO = new Set('love like hate know help see hear hunt feed water scare chase meet visit follow trust understand remember forget wake wash hold catch touch'.split(' '));
 const DONE_TO = new Set('write eat drink make break push pull see sell buy give close open wash build find take carry catch read use pay publish draw paint cook choose throw send show teach lose hold keep cut fix hide bring share collect measure study record print plan protect steal borrow bury cover count clean eat plant invent burn kick touch bite tell say tie fold sew squeeze owe order name call feed wear eat'.split(' '));
 const ADVERB: Record<string, string> = { we: 'also', yu: 'inside', ra: 'away', ya: 'up', niya: 'down', mu: 'a lot', yumu: 'enough', ne: 'well', mi: 'only', peme: 'around', re: 'long', niwemi: 'alone', nine: 'badly' };
 const short = (h: string) => h.replace(/^can not$/, "can't").replace(/^will not$/, "won't").replace(/^am not$/, "aren't").replace(/ not$/, "n't");
@@ -119,7 +121,7 @@ const pro = (w: NyaWord): [string, string, string] | undefined => {
 };
 const ENDS_N = new Set(['pin', 'pim', 'wun', 'nyu', 'pri', 'mun', 'won', 'wan']);
 
-interface Phrase { s: string; o: string; many?: boolean; me?: boolean; you?: boolean; whole?: boolean; thing?: boolean; inf?: string; with?: boolean; box?: boolean }
+interface Phrase { s: string; o: string; many?: boolean; me?: boolean; you?: boolean; whole?: boolean; thing?: boolean; inf?: string; with?: boolean; pair?: boolean; box?: boolean }
 interface Frame { scene: string[]; prey?: Phrase; cat?: Phrase; adv: string[]; topic?: Phrase; mods: string[]; and: string[]; than?: string; most?: boolean; later?: string[]; done?: boolean; outer?: Phrase; alt?: string; year?: string; causee?: string }
 const fresh = (): Frame => ({ scene: [], adv: [], mods: [], and: [] });
 const DEG: Record<string, [string, string]> = { good: ['better', 'best'], bad: ['worse', 'worst'], many: ['more', 'most'], few: ['fewer', 'fewest'], far: ['further', 'furthest'] };
@@ -147,7 +149,7 @@ function verbEn(w: NyaWord, f: Frame, asks: boolean, sub: string): { subj: strin
   else if (e.has('yor')) { head = (many || I || you ? 'have' : 'has') + not; tail = cop ? 'been ' + tail : part(v); }
   else if (cop) head = (e.has('mor') ? was : be) + not;
   else if (not || asks) { head = (e.has('mor') ? 'did' : many || I || you ? 'do' : 'does') + not; tail = v; }
-  else tail = e.has('mor') ? past(v) : many || I || you ? v : [third(v.split(' ')[0]), ...v.split(' ').slice(1)].join(' ');
+  else tail = e.has('mor') ? past(v) : many || I || you ? v : each((x) => [third(x.split(' ')[0]), ...x.split(' ').slice(1)].join(' '))(v);
   if (e.has('rar') && !e.has('mor') && !adj) tail = 'no longer ' + tail;
   if (used) { head = ''; tail = 'used to ' + (cop ? 'be ' + (f.done ? part(v) : v === 'be' ? '' : v) : v); } else if (never) tail = 'never ' + tail; else if (e.has('mur')) tail = 'often ' + tail; if (e.has('pir')) tail += ' for a bit'; if (e.has('wur')) tail = 'almost ' + tail;
   if (e.has('war') && !adj) tail += ' too much';
@@ -164,7 +166,7 @@ export function toEnglish(words: NyaWord[]): string {
     const cases = ends.filter((e) => !ENDS_N.has(e) && !e.endsWith('r'));
     if (f.and.length) { p = { s: [...f.and, p.s].join(' '), o: [...f.and, p.o].join(' '), many: / and /.test(f.and.join(' ') + ' ') || p.many }; f.and = []; }
     const c = cases.join('');
-    if (p.whole) f.scene.push(p.o); else if (c === 'ren' && /^the (day|night|week|month|year|morning|evening|afternoon|summer|winter|spring|autumn)$/.test(p.o)) f.scene.push('all ' + p.o.slice(4)); else if ((c === 'ron' || c === 'pon') && p.o === 'the outside') f.scene.push('outside'); else if (c === 'pen') f.scene.push((/^\d+$/.test(p.o) ? 'in ' : p.many ? 'for ' : /month|year|season|morning|evening|afternoon|summer|winter|spring|autumn/.test(p.o) ? 'in ' : 'at ') + p.o); else if (!c) { if (f.prey) f.outer = f.prey; f.prey = p; } else if (c === 'min' || (c === 'ren' && f.prey)) f.cat = p; else if (c === 'wen' && !f.prey && !p.with) f.and.push(p.o + ' and'); else if (c === 'yin') f.and.push(p.o + ' or');
+    if (p.whole) f.scene.push(p.o); else if (c === 'ren' && /^the (day|night|week|month|year|morning|evening|afternoon|summer|winter|spring|autumn)$/.test(p.o)) f.scene.push('all ' + p.o.slice(4)); else if ((c === 'ron' || c === 'pon') && p.o === 'the outside') f.scene.push('outside'); else if (c === 'pen') f.scene.push((/^\d+$/.test(p.o) ? 'in ' : p.many ? 'for ' : /month|year|season|morning|evening|afternoon|summer|winter|spring|autumn/.test(p.o) ? 'in ' : 'at ') + p.o); else if (!c) { if (f.prey) f.outer = f.prey; f.prey = p; } else if (c === 'min' || (c === 'ren' && f.prey)) f.cat = p; else if (c === 'wen' && !p.with && (!f.prey || p.pair)) f.and.push(p.o + ' and'); else if (c === 'yin') f.and.push(p.o + ' or');
     else if (c === 'win') { if (/everything$/.test(p.o)) f.most = true; else f.than = 'than ' + p.o; } else f.scene.push((PREP[c] ?? cases.map((x) => PREP[x] ?? '').join(' ')).trim() + ' ' + p.o);
   };
   /** "cat-or dog-doer": a list of doers starts here, so the noun before it is the prey */
@@ -173,7 +175,7 @@ export function toEnglish(words: NyaWord[]): string {
   const boxed = (w: NyaWord, s: string, bare = false): boolean => {
     if (w.ends.includes('yir')) { f = fresh(); lead = ''; out += 'if ' + s.trim() + ', '; return true; }
     const k = Math.max(w.ends.indexOf('yur'), w.ends.indexOf('par')); if (k < 0) return false;
-    const c = w.ends.slice(k + 1).filter((e) => e.endsWith('n')).join(''), that = bare ? s : w.ends[k] === 'par' ? '"' + s.trim() + '"' : 'that ' + s;
+    const c = w.ends.slice(k + 1).filter((e) => e.endsWith('n')).join(''), that = bare ? s : w.ends[k] === 'par' ? '"' + (w.ends.includes('rur') || w.ends.includes('yer') ? '\u0002' : '') + s.trim() + '"' : 'that ' + s;
     const outer = f.outer; f = fresh(); if (c) f.prey = outer; if (!c) f.prey = { s: that, o: that, box: true }; else if (c === 'win') f.than = 'than ' + s; else f.scene.push((c === 'nen' && bare ? '' : CONJ[c] ?? PREP[c] ?? '') + ' ' + s); return true;
   };
   for (let i = 0; i < list.length; i++) {
@@ -184,28 +186,30 @@ export function toEnglish(words: NyaWord[]): string {
     if (w.pos === 'q' && w.ends.join() === 'war' && next?.pos === 'n') { f.mods.push('too ' + word(w)); continue; }
     const verbal = w.ends.some((e) => e.endsWith('r')) || w.pos === 'v' || (w.pos === 'q' && isLast && !w.ends.includes('yen')) || (!!f.topic && isLast);
     if (w.pos === 'q' && w.ends.includes('yen') && w.more && f.most) { f.most = false; f.adv.push('the ' + degree(word(w), true)); continue; }
-    if (w.pos === 'q' && w.ends.includes('yen')) { f.adv.push(!w.more && !w.long && ADVERB[w.roots.join('')] ? ADVERB[w.roots.join('')] : (w.more ? 'more ' : '') + word(w).replace(/([^aeiou])y$/, w.more ? '$1y' : '$1i') + (w.more || ['fast', 'far', 'quick'].includes(word(w)) ? '' : 'ly')); continue; }
+    if (w.pos === 'q' && w.ends.includes('yen')) { f.adv.push(!w.more && !w.long && ADVERB[w.roots.join('')] ? ADVERB[w.roots.join('')] : (w.more ? 'more ' : '') + word(w).replace(/([^aeiou])y$/, w.more ? '$1y' : '$1i') + (w.more || ['fast', 'far', 'quick', 'hard'].includes(word(w)) ? '' : 'ly')); continue; }
     if (w.pos === 'q' && w.ends.join() === 'yur,yin') { f.alt = quality(w); continue; } // hungry or tired
+    if (w.pos === 'v' && w.ends.join() === 'yur,yin' && next?.pos === 'v' && !f.prey && !f.cat) { i++; out += `to ${word(w)} or ${next.ends.includes('nir') ? 'not ' : ''}to ${word(next)} `; continue; } // to be or not to be
+    if (w.pos === 'v' && w.ends.slice(-2).join() === 'yur,yin' && next?.pos === 'v' && !f.cat && f.prey && !f.prey.box) { f.alt = word(w); continue; } // eats or sleeps
     if (verbal) {
       if (f.topic && isLast && w.pos === 'v' && w.ends.join() === 'yur') { const t = f.topic; out += `${t.s} is ${[ing(word(w)), f.prey?.o, ...f.scene].filter(Boolean).join(' ')} `; f = fresh(); continue; } // to sleep is to dream
       if (w.pos === 'n' || w.kind === 'point' || w.kind === 'name' && !w.pos && f.topic) { // as for X: a Y
         const t = f.topic, det = [...f.mods]; const p = phrase(w, det, next); if (w.ends.includes('non')) { const q = p.s.replace(/^I$/, 'my').replace(/^you$/, 'your').replace(/^he$/, 'his').replace(/^we$/, 'our').replace(/^they$/, 'their'); p.s = MINE[q] ?? q + "'s"; } const v = verbEn({ ...w, pos: 'n' }, { ...f, prey: t, cat: undefined }, asks, ''); const [h, r] = v.verb.split('\u0000');
         if (!f.most && !w.ends.includes('non')) p.s = a1(p.s); const where = f.scene.reverse().join(' ');
-        const said = (asks && /\b(what|who|which)\b/.test(p.s) ? `${p.s} ${v.verb.replace('\u0000', '')} ${t?.s ?? ''}` : asks && r !== undefined && !/\b(what|who|which)\b/.test(t?.s ?? '') ? `${h} ${t?.s ?? ''} ${p.s}` : `${t?.s ?? ''} ${v.verb.replace('\u0000', '')} ${p.s}`) + (where ? ' ' + where : '');
-        if (boxed(w, said)) continue; if (w.ends.includes('rer') && next?.kind === 'punct') i++; out += lead + said + (w.ends.includes('rer') ? ' and ' : ' '); lead = ''; f = fresh(); continue;
+        const said = (asks && /\b(what|who|which|how many)\b/.test(p.s) ? `${p.s.replace(/^(?:a |the )?how many$/, 'how much')} ${v.verb.replace('\u0000', '')} ${t?.s ?? ''}` : asks && r !== undefined && !/\b(what|who|which)\b/.test(t?.s ?? '') ? `${h} ${t?.s ?? ''} ${p.s}` : `${t?.s ?? ''} ${v.verb.replace('\u0000', '')} ${p.s}`) + (where ? ' ' + where : '');
+        if (boxed(w, said)) { if (!t && f.prey) f.prey.inf = 'to be ' + p.s + (where ? ' ' + where : ''); continue; } if (w.ends.includes('rer') && next?.kind === 'punct') i++; out += lead + said + (w.ends.includes('rer') ? ' and ' : ' '); lead = ''; f = fresh(); continue;
       }
       if (w.ends.includes('rer') && !w.ends.some((e) => /^(ror|mor|yor|yar)$/.test(e))) f.later = list.slice(i + 1).find((q) => q.ends.some((e) => e.endsWith('r')))?.ends.filter((e) => /^(mor|yar)$/.test(e));
       if (!f.prey && !f.cat && w.pos === 'v' && /^(rain|snow|thunder)$/.test(word(w))) f.prey = { s: 'it', o: 'it' };
       const act = w.pos === 'v' ? word(w) : '';
-      if (before && f.prey?.thing && !f.cat && DONE_TO.has(act)) f.cat = { ...before, s: '', o: '' }; // jumped up and pushed the cup
+      if (before && !f.cat && (f.prey ? (f.prey.thing && DONE_TO.has(act)) || LIVE_TO.has(act) || (act === 'look' && !f.scene.some((x) => /^at /.test(x))) : true)) f.cat = { ...before, s: '', o: '' }; // jumped up and pushed the cup
       f.done = !!f.prey?.thing && !f.cat && DONE_TO.has(act) && !w.ends.includes('nar') && !w.ends.includes('mar') && !w.ends.includes('rur') && !w.ends.includes('yer');
       if (/^(give|say|tell|send|show|teach|ask|sell|bring|read|write|pay|lend|offer|explain|promise)$/.test(act)) f.scene = f.scene.map((x) => x.replace(/^for /, 'to '));
       if (w.ends.includes('mar') && f.prey) { const k = f.scene.findIndex((x) => /^(for|to) (?!how|what|which)/.test(x)); if (k >= 0) f.causee = f.scene.splice(k, 1)[0].replace(/^\w+ /, ''); } // for me, it: make see
       f.scene.reverse();
-      const wh = asks && [f.prey?.box ? '' : f.prey?.o, f.cat?.s, ...f.scene].find((x) => /\b(what|who|which|where|when|why|how)\b/.test(x ?? ''));
-      const caused = w.ends.includes('mar'), subj = f.cat ?? f.prey, obj = f.cat && !caused ? f.prey : undefined; const v = verbEn(w, f, asks && !(wh && wh === subj?.s), subj?.s ?? ''); const [h, r] = v.verb.split('\u0000');
+      const wh = asks && [f.prey?.box ? '' : f.prey?.o, f.cat?.s, ...f.scene].find((x) => !/^(when|where|because|after|before|until|if) \S/.test(x ?? '') && /\b(what|who|which|where|when|why|how)\b/.test(x ?? ''));
+      const caused = w.ends.includes('mar'), subj = f.cat ?? f.prey, obj = f.cat && !caused ? f.prey : undefined; const v = verbEn(w, f, asks && !w.ends.some((e) => /^(yur|par|nar)$/.test(e)) && !(wh && wh === subj?.s), subj?.s ?? ''); const [h, r] = v.verb.split('\u0000');
       const imp = w.ends.includes('rur') || w.ends.includes('yer'); let o = f.causee ? f.prey!.o : imp && caused ? '' : imp ? (f.prey && subj?.s !== 'you and I' ? f.prey.o : '') : obj?.o ?? '';
-      let s: string; if (/^(want|need|forget|remember|hope|decide|plan|promise|refuse|agree|like|love|hate|prefer|learn|try|intend|choose)$/.test(act) && f.prey?.inf && f.cat && (/^(want|need)$/.test(act) || /^to /.test(f.prey.inf))) o = f.prey.inf; if (act === 'have') o = a1(o); if (act === 'search' && o) o = 'for ' + o; if (subj?.many) f.adv = f.adv.map((x) => (x === 'also' ? 'together' : x)); if (w.ends.includes('nir')) o = o.replace(/^some /, 'any ');
+      let s: string; if (/^(want|need|forget|remember|hope|decide|plan|promise|refuse|agree|like|love|hate|prefer|learn|try|intend|choose)$/.test(act) && f.prey?.inf && f.cat && (/^(want|need)$/.test(act) || /^to /.test(f.prey.inf))) o = f.prey.inf; if (act === 'have') o = a1(o); if (act === 'search' && o) o = 'for ' + o; if (act === 'look' && o && !/^(that|what|how|if) /.test(o)) o = 'at ' + o; if (subj?.many) f.adv = f.adv.map((x) => (x === 'also' ? 'together' : x)); if (w.ends.includes('nir')) o = o.replace(/^some /, 'any ');
       if (act === 'ask') o = o.replace(/^that /, 'if ');
       const quote = /^("|(that|if|where|what|who|when|why|how|which) )/.test(o) && act !== 'want', to = quote ? f.scene.filter((x) => /^to /.test(x)) : [];
       const rest = [...to, o, ...f.adv, f.than, ...f.scene.filter((x) => !to.includes(x))].filter((x) => x && x !== wh);
@@ -218,12 +222,12 @@ export function toEnglish(words: NyaWord[]): string {
       const box = w.ends.indexOf('yur') >= 0 ? 'yur' : w.ends.includes('par') ? 'par' : ''; const mods = f.mods;
       if (box) {
         const inWh = [f.prey?.box ? '' : f.prey?.o, f.cat?.s, ...f.scene].find((x) => /\b(what|who|which|where|when|why|how)\b/.test(x ?? ''));
-        const judged = next?.pos === 'q' || next?.base === 'pre' || list[i + 1]?.kind === 'punct'; const bare = !f.cat && w.pos === 'v' && word(w) !== 'be' && (!f.prey || !judged || DONE_TO.has(act) || LIVE_TO.has(act)) && !f.prey?.s.match(/^(I|you|he|we|they|it)$/); const c0 = w.ends.slice(w.ends.indexOf(box) + 1).filter((e) => e.endsWith('n')).join('');
+        const judged = next?.pos === 'q' || next?.base === 'pre' || list[i + 1]?.kind === 'punct'; const bare = !f.cat && w.pos === 'v' && word(w) !== 'be' && !w.ends.some((e) => e === 'rur' || e === 'yer') && (!f.prey || !judged || DONE_TO.has(act) || LIVE_TO.has(act)) && !f.prey?.s.match(/^(I|you|he|we|they|it)$/); const c0 = w.ends.slice(w.ends.indexOf(box) + 1).filter((e) => e.endsWith('n')).join('');
         if (inWh) s = [inWh, inWh === subj?.s ? '' : subj?.s, v.verb.replace('\u0000', ' '), inWh === o ? '' : o, ...f.adv, ...f.scene.filter((x) => x !== inWh)].filter(Boolean).join(' ');
         else if (bare && (!f.prey || c0 === 'nen' || (judged && !c0))) s = [c0 === 'nen' ? 'to ' + word(w) : ing(word(w)), f.prey?.o, ...f.adv, ...f.scene].filter(Boolean).join(' ');
         const plainBox = !!inWh || (bare && (!f.prey || c0 === 'nen' || (judged && !c0)));
         const base = w.roots.join('') === 'po' && w.pos === 'v' ? (w.ends.includes('por') ? 'stay' : 'be') : w.pos === 'q' ? 'be ' + word(w) : word(w);
-        const inf = subj && !plainBox && !w.ends.includes('mor') ? [subj.o, w.ends.includes('nir') ? 'not to' : 'to', base, o, ...f.adv, ...f.scene].filter(Boolean).join(' ') : undefined; const doing = !f.cat && !f.prey && !inWh && !c0 && w.pos === 'q' && !/(mor|yar|nir)/.test(w.ends.join()) ? 'to be ' + quality(w) : !f.cat && !inWh && !c0 && w.pos === 'v' && !/(mor|yar|nir)/.test(w.ends.join()) && (!f.prey || (f.prey.thing && DONE_TO.has(act))) ? ['to', word(w), f.prey?.o, ...f.adv, ...f.scene].filter(Boolean).join(' ') : undefined;
+        const inf = subj && !plainBox && !w.ends.includes('mor') ? [subj.o, w.ends.includes('nir') ? 'not to' : 'to', base, o, ...f.adv, ...f.scene].filter(Boolean).join(' ') : undefined; const doing = !f.cat && !f.prey && !inWh && !c0 && w.pos === 'q' && !/(mor|yar|nir)/.test(w.ends.join()) ? 'to be ' + quality(w) : !f.cat && !inWh && !c0 && w.pos === 'v' && !/(mor|yar|nir)/.test(w.ends.join()) && (!f.prey || (f.prey.thing && DONE_TO.has(act)) || (TEND.has(act) && !/^(I|you|he|we|they|it)$/.test(f.prey.s))) ? ['to', word(w), f.prey?.o, ...f.adv, ...f.scene].filter(Boolean).join(' ') : undefined;
         boxed(w, s, plainBox); if (f.prey) f.prey.inf = doing ?? inf; void mods; hold = []; continue; }
       if (w.ends.includes('nar')) {
         const head = list.slice(i + 1).find((q) => q.pos === 'n'), many = !!head?.ends.some((e) => /^(mun|nyu|pri)$/.test(e)); if (!f.cat && many && !(w.pos === 'q' && f.prey)) v.verb = verbEn(w, { ...f, cat: { s: '', o: '', many } }, false, '').verb;
@@ -235,21 +239,24 @@ export function toEnglish(words: NyaWord[]): string {
     if (w.kind === 'num' && !w.ends.length && next && !isLast && (next.pos === 'n' || next.pos === 'q' && !next.ends.some((e) => e.endsWith('r')) || next.kind === 'name' || next.kind === 'num')) { f.mods.push(String(w.num)); continue; }
     if (w.kind === 'num' && w.ends[0] === 'non' && w.num! > 1000) { f.year = String(w.num); continue; }
     if (w.kind === 'num' && w.ends[0] === 'non') { f.mods.push(String(w.num) + (['', 'st', 'nd', 'rd'][w.num!] ?? 'th')); continue; }
+    if (w.kind === 'point' && w.base === 'mru' && !w.roots.length && w.ends.join() === 'mun' && next && (f.prey ? next.pos === 'n' : (next.pos === 'n' || next.kind === 'name') && next.ends.some((e) => e === 'min' || e === 'ren'))) { if (f.prey) f.mods.push('how many'); else f.prey = { s: 'how much', o: 'how much' }; continue; } // a doer comes next, so this is what was done to: how much
     if (w.kind === 'point' && w.base === 'mru' && !w.roots.length && w.ends.join() === 'mun' && next?.pos === 'n') { f.mods.push('how many'); continue; }
-    if (w.kind === 'point' && !w.ends.length && !w.roots.length && next && (next.pos === 'n' || next.pos === 'q' || next.kind === 'num' || next.kind === 'name') && !isLast && !(next.pos === 'q' && next.ends.length) && !next.ends.some((e) => e === 'min' || e === 'ren' || e === 'win')) { f.mods.push(({ mri: 'this', mre: 'that', mra: 'that', mro: 'that', mru: 'which' } as Record<string, string>)[w.base!]); continue; }
+    if (w.kind === 'point' && !w.ends.length && !w.roots.length && next && (next.pos === 'n' || next.pos === 'q' || next.kind === 'num' || next.kind === 'name') && !isLast && !(next.pos === 'q' && (next.ends.length || i + 1 === list.length - 1)) && !next.ends.some((e) => e === 'min' || e === 'ren' || e === 'win')) { f.mods.push(({ mri: 'this', mre: 'that', mra: 'that', mro: 'that', mru: 'which' } as Record<string, string>)[w.base!]); continue; }
     if (w.kind === 'word' && w.roots.join('') === 'womu' && w.pos === 'n' && w.ends.join() === 'win') { f.most = true; continue; } // than all: the most
     const p = phrase(w, f.mods, next); const cases = w.ends.filter((e) => !ENDS_N.has(e));
     if (cases[cases.length - 1] === 'non') { const c = cases.slice(0, -1).join(''); const stem = w.roots.join(''); void stem; const pr = pro(w); f.mods = c ? ['\u0001' + (PREP[c] ?? '') + ' ' + p.o] : [pr ? pr[2] : p.s + "'s"]; if (isLast) { f.prey = { s: pr ? pr[2] : p.s + "'s", o: '' }; f.mods = []; } continue; }
     if (!w.ends.length && f.prey && w.kind === 'word' && w.roots.join('') in PRO && next?.pos === 'n' && ownsBare(next.roots.join(''))) { f.mods = [pro(w)![2]]; continue; }
     if (!cases.length && w.kind !== 'point' && next && !isLast && (next.pos === 'n' && !(next.roots.join('') in PRO) || next.kind === 'name') && !next.ends.some((e) => e === 'min' || e === 'ren' || e === 'win') && !w.ends.length && !doers(i + 1)) { const pr = pro(w), bare = next.kind === 'word' && ownsBare(next.roots.join('')), n = w.kind === 'name' ? w.en : word(w); f.mods = pr ? [pr[2]] : bare ? [phrase(w, f.mods).s + "'s"] : [...f.mods, n]; continue; }
-    if (w.ends[w.ends.length - 1] === 'wen' && w.kind === 'word') { const head = list.slice(i + 1).find((q) => q.kind === 'word' && q.pos === 'n' && !q.ends.includes('non')); p.with = !!head && (classOf(head.roots.join('')) === 'live') !== (classOf(w.roots.join('')) === 'live'); } // with friends a film; but: people and cats
+    if (w.ends[w.ends.length - 1] === 'wen' && w.kind === 'word') { const head = list.slice(i + 1).find((q) => q.kind === 'word' && q.pos === 'n' && !q.ends.includes('non')); p.with = !!head && (classOf(head.roots.join('')) === 'live') !== (classOf(w.roots.join('')) === 'live'); p.pair = !!next && next.ends.includes('min'); } // with friends a film; but: people and cats
     f.mods = []; if (f.year) { p.o += ' in ' + f.year; p.s += ' in ' + f.year; f.year = undefined; } put(p, w.ends);
   }
   if (lead && !out) out += lead; flush();
   const say = ({ o: 'I hear ', e: 'it looks as if ', i: 'maybe ' } as Record<string, string>)[last?.sense ?? ''] ?? '';
   if (/^leaves?[.!]?$/i.test(out.trim()) && words.some((w) => w.base === 'pru')) out = 'goodbye';
   let s = (say + out).replace(/\s+/g, ' ').replace(/ ([.,!?;:])/g, '$1').trim(); void hold;
-  s = s.replace(/\bmore (many|much)\b/g, 'more').replace(/\btwo all\b/g, 'both').replace(/\b(?:for|at|in) how many times?\b/gi, 'how often').replace(/\bhow much time (?=do|does|did)/gi, 'how many times ').replace(/\bfor two times\b/g, 'twice').replace(/\blifes\b/g, 'lives').replace(/\bcan not\b/g, 'cannot').replace(/\b(is|are|was|were|am) same\b/g, '$1 the same').replace(/\bfor one time\b/g, 'once').replace(/\b(?:at|in|for) every (?=day|night|week|month|year|morning|evening)/g, 'every ').replace(/\bafraid from\b/g, 'afraid of').replace(/\b(long|high|tall|deep|wide) through (\d+ \w+)/g, '$2 $1').replace(/\b(up|down) through the\b/g, '$1 the').replace(/\bbegin(s?) to be\b/g, 'become$1').replace(/\bbegan to be\b/g, 'became').replace(/\bwho's\b/g, 'whose').replace(/s's\b/g, "s'").replace(/\b(ask|asks|asked|tell|tells|told) to (?=(me|you|him|her|it|us|them|the|my|your)\b)/g, '$1 ').replace(/\b((?:the|my|your|his|her) \w+)'s half\b/g, 'half of $1').replace(/\bat the long time\b/g, 'for a long time').replace(/\bhow many (water|milk|food|money|time|rain|snow|tea|coffee|bread|fish)s?\b/g, (m, n) => (n === 'fish' ? m : 'how much ' + n)).replace(/\bwhich time\b/g, 'what time').replace(/\b(is|are|was|were) (\w+est|most \w+)(?=[.,!?]| in | of |$)/g, '$1 the $2'); s = s.replace(/\bin the (\d+)(?:st|nd|rd|th) month's (\d+)(?:st|nd|rd|th) day(?: in (\d+))?/g, (m, a, b, c) => (MONTH[a - 1] ? `on ${b} ${MONTH[a - 1]}${c ? ' ' + c : ''}` : m)).replace(/\bthe (\d+)(?:st|nd|rd|th) month\b(?!')/g, (m, a) => MONTH[a - 1] ?? m);
+  // an order inside a quote: told me to eat
+  s = s.replace(/\b(said to|asked to|asks? to|asked|asks?|says? to) ((?:the |my |your |his |her |our |their )?[\w']+) "\u0002(?:please )?(don't |never )?([^"]+)"/gi, (m, v, who, no, what) => /\b(I|me|my|mine|you|your|yours)\b/.test(what) ? m : `${{ 'said to': 'told', 'says to': 'tells', 'say to': 'tell' }[v as string] ?? v.replace(/ to$/, '')} ${who} ${no ? (no === 'never ' ? 'never ' : 'not ') : ''}to ${what}`).replace(/\u0002/g, '');
+  s = s.replace(/\bmore (many|much)\b/g, 'more').replace(/\btwo all\b/g, 'both').replace(/\b(?:for|at|in) how many times?\b/gi, 'how often').replace(/\bhow much time (?=do|does|did)/gi, 'how many times ').replace(/\bfor two times\b/g, 'twice').replace(/\blifes\b/g, 'lives').replace(/\bcan not\b/g, 'cannot').replace(/\b(is|are|was|were|am) same\b/g, '$1 the same').replace(/\bfor one time\b/g, 'once').replace(/\b(?:at|in|for) every (?=day|night|week|month|year|morning|evening|summer|winter|spring|autumn|weekend)/g, 'every ').replace(/\b(?:in|at|on) this (?=morning|evening|afternoon|night|week|month|year)/g, 'this ').replace(/\b(?:(?:in|at|on|for) )?(?:the )?(?:ancient|future) (night|week|month|year|summer|winter|spring|autumn|weekend|century)\b/g, (m, t) => (/ancient/.test(m) ? 'last ' : 'next ') + t).replace(/\bafraid from\b/g, 'afraid of').replace(/\b(long|high|tall|deep|wide) through (\d+ \w+)/g, '$2 $1').replace(/\b(up|down) through the\b/g, '$1 the').replace(/\bbegin(s?) to be\b/g, 'become$1').replace(/\bbegan to be\b/g, 'became').replace(/\bwho's\b/g, 'whose').replace(/s's\b/g, "s'").replace(/\b(ask|asks|asked|tell|tells|told) to (?=(me|you|him|her|it|us|them|the|my|your)\b)/g, '$1 ').replace(/\b((?:the|my|your|his|her) \w+)'s half\b/g, 'half of $1').replace(/\bat the long time\b/g, 'for a long time').replace(/\bhow many (water|milk|food|money|time|rain|snow|tea|coffee|bread|fish)s?\b/g, (m, n) => (n === 'fish' ? m : 'how much ' + n)).replace(/\bwhich time\b/g, 'what time').replace(/\b(is|are|was|were) (\w+est|most \w+)(?=[.,!?]| in | of |$)/g, '$1 the $2'); s = s.replace(/\bin the (\d+)(?:st|nd|rd|th) month's (\d+)(?:st|nd|rd|th) day(?: in (\d+))?/g, (m, a, b, c) => (MONTH[a - 1] ? `on ${b} ${MONTH[a - 1]}${c ? ' ' + c : ''}` : m)).replace(/\bthe (\d+)(?:st|nd|rd|th) month\b(?!')/g, (m, a) => MONTH[a - 1] ?? m);
   return s.replace(/(^|[.!?] )([a-z])/g, (_, a, b) => a + b.toUpperCase());
 }
 function phrase(w: NyaWord, mods: string[], next?: NyaWord): Phrase {
@@ -271,7 +278,7 @@ function phrase(w: NyaWord, mods: string[], next?: NyaWord): Phrase {
   if (stem === 'womu') return { s: wrap('everything'), o: wrap('everything') };
   if (many) n = plural(n); else if (/(^| )all$/.test(pre)) return { s: pre.replace(/all$/, 'every ') + n, o: pre.replace(/all$/, 'every ') + n }; if (w.ends.includes('pin')) n = 'little ' + n;
   const num = w.ends.includes('pim') ? 'no ' : w.ends.includes('wun') ? 'one ' : w.ends.includes('nyu') ? 'two ' : w.ends.includes('pri') ? 'three ' : w.ends.includes('wan') ? 'some ' : '';
-  const theOne = !num && !/\b(this|that|these|those|which|enough|many|few|my|your|his|its|our|their|all|\d+)\b|'s\b/.test(pre) && !many; void derive; void rootsOf; void stems; void CLASSES;
+  const theOne = !num && !/\b(this|that|these|those|which|enough|many|few|my|your|her|his|its|our|their|all|\d+)\b|'s\b/.test(pre) && !many; void derive; void rootsOf; void stems; void CLASSES;
   if (/(^| )own$/.test(pre) && !num) return { s: `its ${pre} ${n}`, o: `its ${pre} ${n}`, many };
   const s = [num || (theOne ? 'the ' : ''), pre ? pre + ' ' : '', n, post ? ' ' + post : ''].join(''); return { s, o: s, many: many || /\b([2-9]|\d\d+|how many)\b/.test(pre), thing: classOf(stem) !== 'live' };
 }

@@ -7,7 +7,7 @@
 
 ## one root
 mi  n self =自己 | q own =自己的 | a only solely merely =只
-wa  n water liquid =水 | v soak =弄湿 | q wet damp =湿
+wa  n water liquid =水 | v water soak =浇水，弄湿 | q wet damp =湿
 ro  n movement motion =走动 | v go move head proceed =去 | q mobile =会动
 wo  n size bigness scale =大小 | v enlarge expand =变大 | q big large great huge enormous grand vast major =大
 pi  n bit =一点 | v shrink reduce =变小 | q small little tiny minor =小
@@ -29,7 +29,7 @@ ya  n top height upside =高处 | v climb mount lift raise rise =往上爬 | q h
 yo  n warmth heat =暖 | v warm heat =弄暖 | q warm hot =暖
 mo  n night darkness dark nighttime =夜 | v sleep nap doze =睡 | q dark dim =黑
 pu  n food meal =吃的 | v eat feed swallow =吃 | q tasty delicious edible =好吃
-ru  n stone rock ground boulder =石头 | v land settle =落地 | q hard solid firm =硬
+ru  n stone rock ground boulder =石头 | v land settle =落地 | q hard solid firm =硬 | a hard =使劲
 we  n group pile bunch cluster set team =一堆 | v gather meet assemble =聚 | q together joint shared collective =一起的 | a together also too =一起
 ye  n fur hair wool =毛 | v stroke pet pat =摸 | q soft gentle smooth =软
 na  n scent smell trace sign mark clue track =气味 | v smell sniff scent =闻 | q familiar =闻熟了的
@@ -282,6 +282,7 @@ raripe  n yesterday =昨天
 yaripe  n tomorrow =明天
 miremo  n tonight =今晚
 weripe  n week =星期 | q weekly =每周的
+pomoripe  n weekend =周末
 moripe  n month =月 | q monthly =每月的
 wope  n year =年 | q old elderly annual yearly aged =老，多年的
 yope  n season =季节 | q seasonal =季节的
@@ -848,7 +849,7 @@ ninapu  v rot =放坏 | q rotten stale =馊了
 yewine  n jealousy envy =吃醋 | q jealous envious =吃醋的
 nineno  v miss yearn =想念
 yipa  n hiss growl =哈气的声音 | v hiss growl =哈气
-wowopa  n bark =狗叫 | v bark =汪汪叫
+wowopa  n bark howl =狗叫 | v bark howl =汪汪叫，嚎
 moromo  v crawl creep =贴着地走
 waniro  v slip slide skid =滑
 nonome  v squeeze squash =挤

@@ -100,7 +100,31 @@ const FIXED = {
   'To sleep is to dream.': 'móyur pre mowíyur nya.', 'The cat ate too much.': 'mau púwarmor nya.',
   'We came home late.': 'neporon mimun ripemòyen mirómor nya.', 'I believe that cats can dream.': 'maumun mowínor nyi.',
   'This is the biggest cat I have ever seen.': 'mri pre mimin wíyornar womuwin wowò mau nya.', 'You don\'t have to go.': 'róyur pamimin punónir nya.',
-  'Neither the cat nor the dog is hungry.': 'mauwen wopamau nipùnir nya.', 'We could hear the wind all night.': 'moren wu mimunmin nopánor nya.'
+  'Neither the cat nor the dog is hungry.': 'mauwen wopamau nipùnir nya.', 'We could hear the wind all night.': 'moren wu mimunmin nopánor nya.',
+  'Water the plants, please.': 'nunumun wáyer nya.',
+  'How much does the fish cost?': 'mrumun wamaumin nomamú nyan?',
+  'My mother told me to eat.': 'púrurpar minen mi numaumin pámor nya.',
+  'The cat said to the dog, "Go away!"': 'rárurpar wopamaunen maumin pámor nya.',
+  'To be or not to be, that is the question.': 'póyuryin pónir, mre pre mepa nya.',
+  'The cat told the dog not to sleep.': 'mónirrurpar wopamaunen maumin pámor nya.',
+  'I drink water every day.': 'womù ripepen wa mimin wapú nya.',
+  'Cats like water every day.': 'womù ripepen wa maumunmin yené nya.',
+  'I study water every day.': 'womù ripepen wa mimin wipé nya.',
+  'Give me water, please.': 'minen wa ranóyer nya.',
+  'I eat fish every day.': 'womù ripepen wamau mimin pú nya.',
+  'Fish need water to live.': 'wa nepóyur wamaumin punó nya.',
+  'Water the plants.': 'nunumun wárur nya.',
+  'I water the plants every day.': 'womù ripepen nunumun mimin wá nya.',
+  'She waters the garden.': 'nenupo ramimin wá nya.',
+  'I want to be a cat.': 'mauyur mimin roné nya.',
+  'The cat sleeps during the day and hunts at night.': 'ripepen mau mórer mopen puró nya.',
+  'I heard rain last night.': 'rapè mopen yawa mimin nopámor nya.',
+  'The dog that barks at night is mine.': 'mopen wowopánar wopamau pre minon nya.',
+  'Is there water in the river?': 'waroyun wa pó nyan?',
+  'Did you see the cats yesterday?': 'raripepen maumun pamimin wímor nyan?',
+  'Is the water warm?': 'wa yò nyan?',
+  'Does the plan work?': 'yanewi mamé nyan?',
+  'Should the cat rest?': 'mau pomówor nyan?'
 };
 // and the way back: a rough English line, which should still say the same thing
 const BACK = {
@@ -109,12 +133,50 @@ const BACK = {
   'I was born on 5 December 1999.': 'I was born on 5 December 1999.', 'This is the biggest cat I have ever seen.': 'This is the biggest cat that I have seen.',
   'These cats are mine and those are yours.': 'These cats are mine and those are yours.', 'I made this film with my friends.': 'I made this video with my friends.',
   'How often does the cat eat?': 'How often does the cat eat?', 'He asked me where I lived.': 'He asked me where I lived.',
-  'The cat no longer lives here.': 'The cat no longer lives here.'
+  'The cat no longer lives here.': 'The cat no longer lives here.',
+  'How much does the fish cost?': 'How much does the fish cost?',
+  'How many cats ate the fish?': 'How many cats ate the fish?',
+  'My mother told me to eat.': 'My mother told me to eat.',
+  'She asked me not to wake the cat.': 'She asked me not to wake the cat.',
+  'To be or not to be, that is the question.': 'To be or not to be, that is a question.',
+  'I want to be a cat because cats sleep a lot.': 'I want to be a cat because cats sleep a lot.',
+  'I drink water every day.': 'I drink the water every day.',
+  'Cats like water every day.': 'Cats like the water every day.',
+  'I study water every day.': 'I learn the water every day.',
+  'Give me water, please.': 'Please give the water to me.',
+  'I eat fish every day.': 'I eat the fish every day.',
+  'Fish need water to live.': 'The fish needs the water to live.',
+  'Water the plants.': 'Water plants.',
+  'Water the plants, please.': 'Please water plants.',
+  'I water the plants every day.': 'I water plants every day.',
+  'She waters the garden.': 'She waters the garden.',
+  'I want to be a cat.': 'I want to be a cat.',
+  'The cat sleeps during the day and hunts at night.': 'The cat sleeps at the day and then hunts at night.',
+  'I heard rain last night.': 'I heard the rain last night.',
+  'The dog that barks at night is mine.': 'The dog that barks at night is mine.',
+  'Is there water in the river?': 'Is the water in the river?',
+  'Did you see the cats yesterday?': 'Did you see cats yesterday?',
+  'Is the water warm?': 'Is the water warm?',
+  'Does the plan work?': 'Does the plan work?',
+  'Should the cat rest?': 'Must the cat rest?'
 };
 for (const [en, nya] of Object.entries(FIXED)) if (N.translate(en) !== nya) say(`"${en}" is now "${N.translate(en)}", it should be "${nya}"`);
 for (const [en, want] of Object.entries(BACK)) { const got = N.toNya(en).map((w) => R.toEnglish(w)).join(' '); if (got !== want) say(`"${en}" comes back as "${got}", it should be "${want}"`); }
 
-// ---------- 5. the cats: a mark for every root, a different cat for every word ----------
+// ---------- 5. words that are a noun and a verb: water, fish, play. The words around them must decide ----------
+const OPEN = new Set('set run cost total watch find help cause notice'.split(' ')); // read either way in some of these
+const both = { n: new Set(), v: new Set() };
+for (const l of fs.readFileSync(at('src/data/nya-lexicon.txt'), 'utf8').split('\n')) for (const p of (l.match(/^[a-z]+  (.*)$/)?.[1] ?? '').split('|')) { const [k, ...w] = p.replace(/=.*/, '').trim().split(/\s+/); if (k in both) w.forEach((x) => both[k].add(x)); }
+const twice = [...both.n].filter((w) => both.v.has(w) && /^[a-z]{3,}$/.test(w) && !OPEN.has(w));
+const FRAMES = {
+  N: ['I like W every day.', 'Give me W, please.', 'Cats need W to live.', 'The cat likes milk and W every day.', 'She wants W this morning.', 'Does the W work?', 'Is there W in the river?', 'Do you need W every day?', 'The cat sees the W and sleeps.'],
+  VB: ['I W the plants every day.', 'W the plants, please.', 'The cat will W it.', 'My mother told me to W.', 'Do not W the cat.', 'I eat and W every day.', 'Can the cat W?', 'Did you W the plants yesterday?', 'Why do cats W?']
+};
+const { Reader } = await import('../src/scripts/nya-english.ts'), reader = new Reader(N.lookup, N.derive);
+for (const [want, frames] of Object.entries(FRAMES)) for (const f of frames) { const parts = f.slice(0, -1).split(/ |(?=,)/), spot = parts.indexOf('W'); for (const w of twice) { const t = reader.tag(parts.map((x) => (x === 'W' ? w : x)), f.endsWith('?'), true)[spot].t; if (!want.includes(t)) say(`"${w}" is read as ${t} in "${f}"`); } }
+console.log(`noun or verb: ${twice.length} words in ${FRAMES.N.length + FRAMES.VB.length} frames`);
+
+// ---------- 6. the cats: a mark for every root, a different cat for every word ----------
 for (const r of Object.keys(ROOTS)) if (!S.MARKS[r]) say(`root "${r}" has no mark`);
 const cats = new Map(); let drawn = 0;
 const draw = (w) => { const s = S.catSvg(w, 60); drawn++; if (/NaN|undefined/.test(s)) say(`the cat for "${w.text}" is broken`); if (cats.has(s) && cats.get(s) !== w.text) say(`"${w.text}" and "${cats.get(s)}" are the same cat`); cats.set(s, w.text); };
