@@ -1,0 +1,199 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langPaths, pick, type Lang } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+---
+
+<Base
+  lang={lang} path="/nya-translator/"
+  title={t('Nya translator · Yiyang Shen', '猫语翻译 · 沈亦旸')}
+  description={t('Type English and get it back in Nya, a cat language I made up. Every word is drawn as one cat.', '输入英文，翻成我编的猫语，一个词画成一只猫。')}
+>
+  <section class="wrap top">
+    <h1>{t('Nya translator', '猫语翻译')}</h1>
+    <p class="lead">{t('Nya is a language I made up for fun. Type a sentence in English and each word comes back as one cat.', '猫语是我编着玩的一种语言。输入一句英文，每个词会变成一只猫。')}</p>
+    <div class="choices tabs" role="group" aria-label={t('What to show', '看什么')}>
+      <button type="button" class="choice" data-view="translate" aria-pressed="true">{t('Translate', '翻译')}</button>
+      <button type="button" class="choice" data-view="dictionary" aria-pressed="false">{t('Dictionary', '词典')}</button>
+      <button type="button" class="choice" data-view="learn" aria-pressed="false">{t('How to read a cat', '怎么读一只猫')}</button>
+    </div>
+  </section>
+
+  <section class="wrap view" id="nv-translate">
+    <div class="pair">
+      <div>
+        <p class="side"><label for="ny-in" id="ny-il">{t('English', '英文')}</label> <button type="button" class="link" id="ny-swap">{t('Swap', '反过来')}</button></p>
+        <textarea id="ny-in" spellcheck="false" rows="4">I study water and microplastics in rivers.</textarea>
+        <div class="examples" id="ny-examples"></div>
+      </div>
+      <div>
+        <p class="side" id="ny-ol">{t('Nya', '猫语')}</p>
+        <div id="ny-cats" class="cats"></div>
+        <p id="ny-roman" class="roman" lang="x-nya"></p>
+        <p id="ny-enout" class="english" hidden></p>
+        <div class="tools">
+          <button type="button" class="btn" id="ny-speak">{t('Hear it', '念出来')}</button>
+          <button type="button" class="btn" id="ny-copy">{t('Copy the spelling', '复制拼写')}</button>
+        </div>
+      </div>
+    </div>
+    <h2>{t('Word by word', '一个词一个词看')}</h2>
+    <div id="ny-breakdown" class="words"></div>
+  </section>
+
+  <section class="wrap view" id="nv-dictionary" hidden>
+    <div class="find">
+      <input id="ny-q" type="search" placeholder={t('An English or Nya word', '英文词或猫语词')} aria-label={t('Search the dictionary', '查词典')} autocomplete="off" />
+      <label><input type="checkbox" id="ny-meaningful" /> {t('Only words whose meaning I set by hand', '只看手动定过意思的词')}</label>
+      <span id="ny-dcount" class="meta"></span>
+    </div>
+    <div id="ny-dict" class="words shelf" tabindex="0" role="region" aria-label={t('Dictionary', '词典')}><p class="small">{t('Loading', '正在加载')}</p></div>
+  </section>
+
+  <section class="wrap view" id="nv-learn" hidden>
+    <h2>{t('The body carries the grammar', '身体上画的是语法')}</h2>
+    <div id="ny-features" class="words"></div>
+    <h2>{t('The mark on the forehead is the meaning', '额头上的记号是意思')}</h2>
+    <p class="small">{t('There are sixteen, and each has its own sound.', '一共十六个，每个都有自己的读音。')}</p>
+    <div id="ny-radicals" class="words"></div>
+  </section>
+
+  <section class="wrap last">
+    <p class="small">{t('The 喵 at the top of the page puts the whole site into Nya.', '点顶上的「喵」，整个网站都会换成猫语。')} <a class="link" href="https://github.com/syydaniel/nyalang">{t('Grammar and source', '语法和源代码')}</a></p>
+  </section>
+</Base>
+
+<script>
+  import { analyze, translate, ROOT_SOUND } from '../../scripts/nyalang';
+  import { catSigil, renderCatText } from '../../scripts/nya-script';
+  import { radicalsFor, hasCuratedMeaning, RADICAL_GLOSSES, renderGlyph } from '../../scripts/nya-logogram';
+
+  const zh = document.documentElement.lang.startsWith('zh');
+  const t = (en: string, cn: string) => (zh ? cn : en);
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const safe = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const box = $<HTMLTextAreaElement>('ny-in');
+  let toNya = true;
+  const reverse: Record<string, string[]> = {};
+
+  document.querySelectorAll<HTMLElement>('.tabs [data-view]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll<HTMLElement>('.tabs [data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.view').forEach((v) => (v.hidden = v.id !== 'nv-' + b.dataset.view));
+    if (b.dataset.view === 'dictionary') dictionary();
+    if (b.dataset.view === 'learn') learn();
+  }));
+
+  const FEAT: Record<string, [string, string]> = { plural: ['plural', '复数'], agent: ['one who does it', '做这事的人'], neg: ['not', '否定'], redo: ['again', '再一次'], adverb: ['-ly', '副词'], emphasis: ['!', '！'], question: ['?', '？'] };
+  const TENSE: Record<string, string> = { past: '过去', present: '现在', future: '将来', now: '现在' };
+  const tags = (f: any) => Object.keys(f ?? {}).map((k) => (k === 'tense' ? t(f[k], TENSE[f[k]] ?? f[k]) : FEAT[k] ? t(...FEAT[k]) : '')).filter(Boolean).join(t(', ', '、'));
+  const word = (cat: string, a: string, b: string, c = '', attrs = '') => `<div class="w" ${attrs}><div class="g">${cat}</div><div><b>${a}</b><i>${b}</i>${c ? `<small>${c}</small>` : ''}</div></div>`;
+
+  function run() {
+    const text = box.value;
+    $('ny-cats').hidden = $('ny-roman').hidden = !toNya; $('ny-enout').hidden = toNya;
+    if (toNya) {
+      $('ny-cats').innerHTML = renderCatText(text, { size: 40 });
+      $('ny-roman').textContent = translate(text);
+      $('ny-breakdown').innerHTML = [...new Set((text.match(/[A-Za-z]+/g) ?? []).map((w) => w.toLowerCase()))].map((w) => {
+        const a = analyze(w); if (!a.nya) return '';
+        const r = radicalsFor(w);
+        return word(catSigil(a.nya, r, a.features), w, a.nya, [r.join(' + '), tags(a.features)].filter(Boolean).join('. '));
+      }).join('');
+    } else {
+      const parts = text.toLowerCase().match(/[a-z]+/g) ?? [];
+      $('ny-enout').textContent = parts.map((w) => reverse[w]?.[0] ?? `(${w}?)`).join(' ') || '…';
+      $('ny-breakdown').innerHTML = parts.map((w) => word(catSigil(w, []), safe(reverse[w]?.slice(0, 3).join(', ') ?? t('not in the dictionary', '词典里没有')), w)).join('');
+    }
+  }
+
+  const EXAMPLES = ['The researchers rebuild the broken system.', 'Hello! The cat sees the big mountain.', 'Where is my friend?', 'The river flows to the sea.'];
+  $('ny-examples').innerHTML = EXAMPLES.map((e) => `<button type="button" class="link">${e}</button>`).join('');
+  $('ny-examples').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { box.value = b.textContent!; run(); } });
+  box.addEventListener('input', run);
+  $('ny-swap').addEventListener('click', async () => {
+    toNya = !toNya;
+    $('ny-il').textContent = toNya ? t('English', '英文') : t('Nya, in letters', '猫语拼写'); $('ny-ol').textContent = toNya ? t('Nya', '猫语') : t('English', '英文');
+    $('ny-examples').hidden = !toNya;
+    if (!toNya) { await dictionary(); box.value = translate('water cat river forest'); } else box.value = 'I study water and microplastics in rivers.';
+    run();
+  });
+  $('ny-speak').addEventListener('click', () => {
+    const u = new SpeechSynthesisUtterance((toNya ? translate(box.value) : box.value).replace(/[^a-z ]/gi, ' '));
+    u.rate = 0.85; u.pitch = 1.4; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+  $('ny-copy').addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLElement, was = b.textContent;
+    await navigator.clipboard?.writeText(toNya ? translate(box.value) : $('ny-enout').textContent ?? '');
+    b.textContent = t('Copied', '复制好了'); setTimeout(() => (b.textContent = was), 1200);
+  });
+
+  let ready: Promise<void> | null = null;
+  function dictionary() {
+    return (ready ??= fetch('/nya-lexicon.json').then((r) => r.json()).then((lex: Record<string, string>) => {
+      const all = Object.entries(lex).sort((a, b) => (a[0] < b[0] ? -1 : 1)); let set = 0;
+      $('ny-dict').innerHTML = all.map(([en, nya]) => {
+        (reverse[nya] ??= []).push(en);
+        const r = radicalsFor(en), mine = hasCuratedMeaning(en); if (mine) set++;
+        return word(catSigil(nya, r, analyze(en).features), en, nya, r.join(' + '), `data-en="${en}" data-nya="${nya}" data-m="${mine ? 1 : ''}"`);
+      }).join('');
+      const cards = [...document.querySelectorAll<HTMLElement>('#ny-dict .w')], q = $<HTMLInputElement>('ny-q'), only = $<HTMLInputElement>('ny-meaningful');
+      const apply = () => {
+        const s = q.value.trim().toLowerCase(); let n = 0;
+        for (const c of cards) { const ok = (!s || c.dataset.en!.includes(s) || c.dataset.nya!.includes(s)) && (!only.checked || !!c.dataset.m); c.hidden = !ok; if (ok) n++; }
+        $('ny-dcount').textContent = t(`${n} words`, `${n} 个词`);
+      };
+      q.oninput = apply; only.onchange = apply; apply();
+    }).catch(() => { ready = null; $('ny-dict').textContent = t('The dictionary did not load. Try again in a moment.', '词典没加载出来，过一会儿再试。'); }));
+  }
+
+  const SENSE: Record<string, string> = { self: '自己', water: '水', flow: '流动', big: '大', small: '小', see: '看', light: '光', made: '做出来的', not: '不', place: '地方', life: '生命', change: '变化', many: '多', speak: '说话', feel: '感觉', being: '活物' };
+  function learn() {
+    if ($('ny-features').childElementCount) return;
+    const parts: [string, string, string, string][] = [
+      ['Ears', '耳朵', t('the first consonant', '第一个辅音'), catSigil('miru', radicalsFor('water'))],
+      ['Eyes', '眼睛', t('the first vowel', '第一个元音'), catSigil('miru', radicalsFor('water'))],
+      ['Whiskers', '胡须', t('how many syllables', '有几个音节'), catSigil('puwa', radicalsFor('research'))],
+      ['Forehead', '额头', t('what it means', '什么意思'), catSigil('waro', radicalsFor('river'))],
+      ['Tail', '尾巴', t('tense, here the past', '时态，这只是过去'), catSigil('puwa', [], { tense: 'past' })],
+      ['A second kitten', '旁边多一只小猫', t('plural', '复数'), catSigil('mau', radicalsFor('cat'), { plural: true })],
+      ['A raised paw', '举起一只爪子', t('a question', '在提问'), catSigil('nya', [], { question: true })],
+      ['A collar', '戴着项圈', t('someone who does it', '做这件事的人'), catSigil('wimunyo', radicalsFor('research'), { agent: true })]
+    ];
+    $('ny-features').innerHTML = parts.map(([en, cn, what, cat]) => word(cat, t(en, cn), what)).join('');
+    $('ny-radicals').innerHTML = Object.entries(RADICAL_GLOSSES).map(([id, gloss]) => word(renderGlyph([id], { size: 64 }), zh ? (SENSE[id] ?? id) : id, zh ? id : String(gloss), (ROOT_SOUND as any)[id] ?? '')).join('');
+  }
+  run();
+</script>
+
+<style>
+  .tabs { margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+  .view { padding-bottom: clamp(2rem, 6vh, 4rem); }
+  .view h2 { margin: clamp(2.2rem, 6vh, 3.6rem) 0 1.2rem; }
+  .view > h2:first-child { margin-top: .5rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(2rem, 5vw, 5rem); }
+  .side { display: flex; justify-content: space-between; margin-bottom: .6rem; color: var(--ink-3); font-size: .95rem; }
+  textarea, input[type='search'] { width: 100%; padding: .8rem .95rem; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--paper-hi); color: var(--ink); font-size: 1.1rem; line-height: 1.5; resize: vertical; }
+  .examples { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: .9rem; }
+  .examples :global(button) { font-size: .92rem; text-align: left; }
+  .cats { min-height: 4.4rem; color: var(--ochre-2); line-height: 1.3; }
+  .roman { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); color: var(--ink-2); overflow-wrap: anywhere; }
+  .english { font-size: 1.2rem; color: var(--ink); }
+  .tools { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.2rem; }
+  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1.4rem 1.6rem; }
+  .words :global(.w) { display: flex; gap: .8rem; align-items: center; content-visibility: auto; contain-intrinsic-size: auto 4rem; }
+  .words :global(.w[hidden]) { display: none; }
+  .words :global(.g) { flex: none; width: 3.4rem; height: 3.4rem; display: grid; place-items: center; color: var(--ochre-2); }
+  .words :global(.g svg) { width: 100%; height: 100%; }
+  .words :global(.w b) { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .words :global(.w i) { display: block; font-style: normal; color: var(--ink-3); font-size: .95rem; line-height: 1.4; }
+  .words :global(.w small) { display: block; color: var(--ink-4); font-size: .85rem; line-height: 1.4; }
+  .find { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.8rem; margin-bottom: 1.6rem; }
+  .find input[type='search'] { max-width: 22rem; }
+  .find label { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink-3); font-size: .95rem; }
+  .shelf { max-height: 70vh; overflow: auto; padding: 1.2rem 0; border-block: 1px solid var(--line); }
+  #nv-learn .small { margin: -.6rem 0 1.4rem; }
+  .last { padding-bottom: clamp(3rem, 8vh, 6rem); }
+  @media (max-width: 799px) { .pair { grid-template-columns: 1fr; } .words { grid-template-columns: repeat(auto-fill, minmax(9.4rem, 1fr)); gap: 1.1rem 1rem; } .words :global(.g) { width: 2.8rem; height: 2.8rem; } }
+</style>
