@@ -18,14 +18,14 @@ ni  n absence lack =没有 | v lack =缺 | q absent missing =不在
 po  n place spot location site area position region zone =地方 | v be stay remain exist =在 | q local =当地
 nu  n life =生命 | v survive =活着 | q alive living =活的
 pe  n time =时间 | v change become switch turn adapt transform convert =变 | q different changed =不一样
-mu  n quantity amount quantities =数量 | v increase multiply rise =变多 | q many much lots plenty numerous =多
+mu  n quantity amount quantities =数量 | v increase multiply =变多 | q many much lots plenty numerous =多
 pa  n sound noise voice =声音 | v say tell state mention =说 | q vocal =出声 | a aloud =出声
 ne  n heart feeling emotion mood soul sense =心 | v feel =觉得 | q good nice fine kind =好 | a well =好好地
 mau  n cat =猫 | v loll =像猫一样待着 | q catlike feline =像猫的
 yu  n box container case inside =盒子 | v contain enter include involve =装进 | q inner internal inside =里面的 | a inside in =到里面
 re  n string line thread row stroke layer lines =线 | v connect link tie join attach =连 | q long =长
 yi  n claw =爪子尖 | v cut divide split separate slice =切 | q sharp =尖
-ya  n top height upside =高处 | v climb mount lift raise =往上爬 | q high tall upper raised =高 | a up upwards upward above overhead =往上
+ya  n top height upside =高处 | v climb mount lift raise rise =往上爬 | q high tall upper raised =高 | a up upwards upward above overhead =往上
 yo  n warmth heat =暖 | v warm heat =弄暖 | q warm hot =暖
 mo  n night darkness dark nighttime =夜 | v sleep nap doze =睡 | q dark dim =黑
 pu  n food meal =吃的 | v eat feed swallow =吃 | q tasty delicious edible =好吃
@@ -46,7 +46,7 @@ yawa  n rain rainfall =雨 | v rain =下雨 | q rainy =下雨的
 wuwa  n cloud =云 | q cloudy =多云
 ruwuwa  n fog mist haze =雾 | q foggy misty hazy =有雾
 yewa  n snow snowfall =雪 | v snow =下雪 | q snowy =雪的
-ruwa  n ice =冰 | v freeze =结冰 | q frozen icy =冻住
+ruwa  n ice frost =冰 | v freeze =结冰 | q frozen icy =冻住
 rowa  n wave surge swell ripple =浪 | v surge swell =涌
 roruwa  n glacier =冰川
 wayi  n shore coast bank coastline shoreline seaside riverbank waterfront =岸 | q coastal =岸边的
@@ -71,7 +71,7 @@ moyeri  n aurora northern-lights =极光
 
 ## sky
 yapo  n sky heaven =天
-yori  n sun sunlight sunshine daylight =太阳 | q sunny yellow =晴，黄
+yori  n sun sunlight sunshine daylight =太阳 | q yellow sunny =晴，黄
 mori  n moon moonlight moonrise =月亮
 piri  n star starlight =星 | q starry =星星多
 yayori  n sunrise dawn daybreak =日出
@@ -396,7 +396,7 @@ rano  v give offer provide supply hand donate =给
 mino  v take get receive accept obtain grab =拿
 rono  n burden load =担子 | v carry bring transport deliver transfer convey =带
 pono  v keep store save retain preserve maintain =留着
-nino  n loss =丢了的 | v lose miss waste =丢 | q lost =丢了
+nino  n loss =丢了的 | v lose waste =丢 | q lost =丢了
 wino  n discovery find finding =找到的 | v find discover detect notice realise realize =找到
 yino  v capture trap seize grip catch =抓住
 rowi  n search =找 | v search seek look-for =找
@@ -422,9 +422,9 @@ nimo  v wake awaken wake-up =醒 | q awake =醒着
 mowi  n dream =梦 | v dream =做梦
 weye  n hug kiss embrace cuddle =抱 | v hug kiss embrace cuddle nuzzle =蹭
 yiye  n scratch scrape =抓痕 | v scratch rub scrape =挠
-waye  v wash clean rinse wipe =洗 | q clean pure clear tidy =干净
+waye  v wash clean rinse wipe sweep =洗 | q clean pure clear tidy =干净
 niwaye  n pollution mess litter rubbish garbage waste =脏东西 | v pollute =弄脏 | q dirty messy polluted =脏
-neme  n game play sport entertainment =玩 | v play =玩 | q fun funny playful =好玩
+neme  n game play sport entertainment =玩 | v play pretend =玩 | q fun funny playful =好玩
 nero  n dance dancing =舞 | v dance =跳舞
 mame  n work job task labour labor employment career effort =活儿 | v work =干活 | q working =干活的
 mema  n tool instrument device equipment kit =工具 | v use apply employ utilise utilize =用 | q useful helpful practical =有用
@@ -648,7 +648,7 @@ pumera  v pour spill =倒 | q spilled spilt =洒了的
 yemera  v lick groom brush =舔 | n lick brush comb =舔
 yimera  v knock swat bat =拍 | n knock swat =拍
 rewapa  v spell =拼 | n spelling =拼
-yayeme  v fold bend curve =折 | q curved bent folded =弯
+yayeme  v fold bend curve =折 | q curved bent folded crooked =弯
 yipume  v yawn =打哈欠 | n yawn =哈欠
 ninuyu  n prison jail cage =笼子
 ninuwo  n failure =没成 | v fail =没成
@@ -789,3 +789,74 @@ wewemu  q double =加倍
 mepana  n print stamp patch =印子 | v print mark =印
 yapi  n tip =尖儿
 reyoru  n chain =铁链
+
+## round the house, and in the kitchen
+yurapi  n key =钥匙
+nomayu  n wallet purse =钱包
+yawama  n umbrella parasol =伞
+yererema  n scarf =围巾
+memeyu  n glove mitten =手套
+repima  n button =扣子
+merima  n necklace bracelet jewellery jewelry jewel =首饰
+wiwima  n glasses spectacles =眼镜
+moyepi  n pillow cushion =枕头
+wayema  n towel =毛巾
+niyoyu  n fridge refrigerator freezer =冰箱
+puyuma  n jar tin =罐子
+wanoyu  n bucket =桶
+yiyoru  n nail screw =钉子
+nirema  n eraser =橡皮
+ronayu  n envelope =信封
+wumema  n balloon =气球
+wurema  n kite =风筝
+nowipi  n puzzle riddle =谜
+wupama  n whistle =哨子 | v whistle =吹口哨
+yiroyu  n battery =电池
+yirore  n cable wire charger =电线
+warupi  n shell seashell =贝壳
+pupipi  n crumb =碎屑
+nirinepu  n chocolate cocoa =巧克力
+nupunepu  n jam =果酱
+nupuwa  n juice =果汁
+renupu  n banana =香蕉
+munupu  n grape =葡萄
+pinenupu  n strawberry cherry blueberry =莓子，樱桃
+yinupu  n lemon lime =柠檬
+yenupu  n peach apricot =桃子
+wanupu  n pear melon watermelon =梨，瓜
+yonupu  n tomato =番茄
+nuyapu  n cabbage lettuce spinach =菜叶子
+pipupu  n bean pea =豆子
+monupu  n mushroom =蘑菇
+repupu  n sausage =香肠
+wayimau  n crab lobster shrimp prawn =虾，蟹
+mupimau  n ant =蚂蚁
+papimau  n mosquito =蚊子
+powumau  n pigeon dove =鸽子
+niwumau  n crow raven =乌鸦
+pawumau  n parrot =鹦鹉
+mumewamau  n octopus squid jellyfish =章鱼
+yirumamau  n lawyer solicitor =律师
+wunemau  n angel =天使
+ninemau  n devil demon villain =恶魔
+nemepo  n* chest breast =胸口
+nerepa  n poem poetry verse =诗
+yireyi  n triangle =三角
+yipu  q sour acidic =酸
+piyuwa  q shallow =浅
+ninapu  v rot =放坏 | q rotten stale =馊了
+yewine  n jealousy envy =吃醋 | q jealous envious =吃醋的
+nineno  v miss yearn =想念
+yipa  n hiss growl =哈气的声音 | v hiss growl =哈气
+wowopa  n bark =狗叫 | v bark =汪汪叫
+moromo  v crawl creep =贴着地走
+waniro  v slip slide skid =滑
+nonome  v squeeze squash =挤
+neyame  n nod =点头 | v nod =点头
+mepame  n applause =掌声 | v clap applaud =拍爪子
+yeniwi  n frown =皱眉 | v frown =皱眉
+reyere  v sew knit weave =缝，织
+yupane  n invitation =请帖 | v invite =请来
+rawewe  n divorce =离婚 | v divorce =离婚
+nuneme  v rescue heal cure =救活
+nomani  n debt =欠的 | v owe =欠

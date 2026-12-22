@@ -89,9 +89,30 @@ console.log(`round trip: ${texts.length} texts, ${count} words`);
 const FIXED = {
   'The cat sees the bird.': 'wumau maumin wí nya.', 'The bird sees the cat.': 'mau wumaumin wí nya.', 'The cat slept.': 'mau mómor nya.', 'Did the cat sleep?': 'mau mómor nyan?',
   'The cat did not sleep.': 'mau mómornir nya.', 'I study water and microplastics in rivers.': "waromun'yun wawen pininuma mimin wipé nya.", 'About': 'minan', 'Six cats': 'pra-nyu mau',
-  'Because the cat was hungry, it ate everything.': 'mau nipùmoryurran womu ramimin púmor nya.', 'The cat that caught the bird is sleeping.': 'wumau yinómornar mau móror nya.'
+  'Because the cat was hungry, it ate everything.': 'mau nipùmoryurran womu ramimin púmor nya.', 'The cat that caught the bird is sleeping.': 'wumau yinómornar mau móror nya.',
+  'Why don\'t you like dogs?': 'mrunen wopamaumun pamimin yenénir nyan?', 'Wait for me!': 'minen popérur nyar!',
+  'Be quiet!': 'yepàrur nyar!', 'Never open that box!': 'mre yu yurámurnirrur nyar!',
+  'The cat whose tail is long is mine.': 'reme rènar mau pre minon nya.', 'How much water does a cat drink?': 'mrumun wa maumin wapú nyan?',
+  'The river is deeper than I thought.': 'waro mi newímoryurwin yuwawà nya.', 'The oldest cat sleeps the most.': 'womuwin wopepè mau womuwin mumùyen mó nya.',
+  'There is a cat sleeping on my bed.': 'minon mopoyan mau móror nya.', 'Not all cats are black.': 'maumunwan nirìnir nya.',
+  'My mother told me to feed the cat.': 'mau púmarrurpar minen mi numaumin pámor nya.', 'There are too many dogs.': 'mùwar wopamaumun pó nya.',
+  'What is the cat doing?': 'mru maumin méror nyan?', 'I was born on 5 December 1999.': 'pra-pri-nyau-pri-pra-mrau-pri-pra-pri-non pri-pra-non moripenon pra-wun-non ripepen mi yunùmor nya.',
+  'To sleep is to dream.': 'móyur pre mowíyur nya.', 'The cat ate too much.': 'mau púwarmor nya.',
+  'We came home late.': 'neporon mimun ripemòyen mirómor nya.', 'I believe that cats can dream.': 'maumun mowínor nyi.',
+  'This is the biggest cat I have ever seen.': 'mri pre mimin wíyornar womuwin wowò mau nya.', 'You don\'t have to go.': 'róyur pamimin punónir nya.',
+  'Neither the cat nor the dog is hungry.': 'mauwen wopamau nipùnir nya.', 'We could hear the wind all night.': 'moren wu mimunmin nopánor nya.'
+};
+// and the way back: a rough English line, which should still say the same thing
+const BACK = {
+  'Why don\'t you like dogs?': 'Why don\'t you like dogs?', 'The cat whose tail is long is mine.': 'The cat whose tail is long is mine.',
+  'How much water does a cat drink?': 'How much water does the cat drink?', 'There is a cat sleeping on my bed.': 'The cat is sleeping on my bed.',
+  'I was born on 5 December 1999.': 'I was born on 5 December 1999.', 'This is the biggest cat I have ever seen.': 'This is the biggest cat that I have seen.',
+  'These cats are mine and those are yours.': 'These cats are mine and those are yours.', 'I made this film with my friends.': 'I made this video with my friends.',
+  'How often does the cat eat?': 'How often does the cat eat?', 'He asked me where I lived.': 'He asked me where I lived.',
+  'The cat no longer lives here.': 'The cat no longer lives here.'
 };
 for (const [en, nya] of Object.entries(FIXED)) if (N.translate(en) !== nya) say(`"${en}" is now "${N.translate(en)}", it should be "${nya}"`);
+for (const [en, want] of Object.entries(BACK)) { const got = N.toNya(en).map((w) => R.toEnglish(w)).join(' '); if (got !== want) say(`"${en}" comes back as "${got}", it should be "${want}"`); }
 
 // ---------- 5. the cats: a mark for every root, a different cat for every word ----------
 for (const r of Object.keys(ROOTS)) if (!S.MARKS[r]) say(`root "${r}" has no mark`);

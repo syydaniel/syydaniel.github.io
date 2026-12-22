@@ -223,6 +223,7 @@ function clause(c: Clause, link: string[], x: Ctx): NyaWord[] {
   }
   for (const w of c.interj ?? []) {
     if (w === 'no') out.push(make('ni', 'q', [], 'no'));
+    if (w === 'thanks') { const i = c.adv.findIndex((a) => a.stem === 'mu'); if (i >= 0) { c.adv.splice(i, 1); out.push(make('mu', 'q', ['yen'], 'much')); } }
     if (w === 'thanks') out.push(make('yonepa', 'v', [], 'thank'), joint('pru', 'thanks'));
     if (w === 'hello') out.push(joint('pru', 'hello'));
     if (w === 'bye') out.push(make('ra', 'v', [], 'leave'), joint('pru', 'goodbye'));
@@ -239,11 +240,12 @@ function clause(c: Clause, link: string[], x: Ctx): NyaWord[] {
   const by = c.obl.find((o) => o.c === 'by');
   const scene = c.obl.filter((o) => o !== by).map((o, i) => ({ o, i })).sort((a, b) => timely(a.o) - timely(b.o) || a.i - b.i);
   const place: NyaWord[] = [];
-  if (c.subj?.lex?.stem && scene.some(({ o }) => o.clause)) x.it = classOf(c.subj.lex.stem); // "it" in a clause up front looks ahead
+  const sky = (k?: Clause) => k?.subj?.pro === 'it' && /^(cold|hot|warm|dark|late|early|windy|sunny|wet)$/.test(k.q?.lex?.w ?? '');
+  if (c.subj?.lex?.stem && scene.some(({ o }) => o.clause)) x.it = scene.some(({ o }) => sky(o.clause)) ? 'dot' : classOf(c.subj.lex.stem); // "it" in a clause up front looks ahead
   for (const { o } of scene) {
     if (o.clause) { const e = caseOf(o); place.push(...clause(o.clause, e[0] === 'yir' ? ['yir'] : e[0] === 'yur' ? ['yur'] : ['yur', ...e], x)); }
     else if (o.word) place.push(small(o.word, [], ''));
-    else if (o.np) { if (o.ago) place.push(make('rape', 'q', [], 'ago')); place.push(...noun(o.np, caseOf(o), x)); }
+    else if (o.np) { if (o.ago) place.push(make('rape', 'q', [], 'ago')); place.push(...noun(o.np, o.np.through && o.c === 'pen' ? ['ren'] : caseOf(o), x)); }
   }
   if (!says) { // a heading, a label: no verb, so no hunt
     const np = c.subj ?? c.obj;
@@ -275,11 +277,11 @@ function clause(c: Clause, link: string[], x: Ctx): NyaWord[] {
   if (prey && !(prey === c.obj && prey.box)) out.push(...noun(prey, [], x));
   if (cat) out.push(...agent(cat));
   if (c.than) out.push(...noun(c.than, ['win'], x));
-  for (const a of c.adv) if (a.stem) out.push(make(a.stem, 'q', ['yen'], a.w, { more: a.more }));
+  for (const a of c.adv) if (a.most) out.push(make('womu', 'n', ['win'], 'than all'), make(a.stem, 'q', ['yen'], a.w, { more: true })); else if (a.stem) out.push(make(a.stem, 'q', ['yen'], a.w, { more: a.more }));
   // ---- the pounce
   if (c.q && !c.verb) {
     const all = [...((c.q as Mod & { also?: Mod[] }).also ?? [])]; const list = [c.q, ...all];
-    list.forEach((m, i) => out.push(...modifier(m, i < list.length - 1 ? ['rer'] : [...tail, ...cases], x)));
+    list.forEach((m, i) => out.push(...modifier(m, i < list.length - 1 ? [...(c.neg ? ['nir'] : []), ...((c.q as Mod & { or?: boolean }).or ? ['yur', 'yin'] : ['rer'])] : [...tail, ...cases], x)));
     if (list.length === 1 && c.q.too) { const w = out[out.length - 1]; w.text = retext(w); }
   } else if (c.verb) {
     if (c.q) out.push(...modifier(c.q, ['yen'], x));

@@ -352,7 +352,7 @@ mripon mau mómur nya.
 猫总在这儿睡。 | The cat always sleeps here.
 ```
 
-可以叠：`-rormor` 是当时正在做。
+可以叠：`-rormor` 是当时正在做，`-murnir` 是从来不。
 
 ### 7.3 想、试、能、得
 
@@ -370,6 +370,14 @@ yu mimin yuráwirmor nya.
 pami popéwor nya.
 你 等-得 见
 你得等着。 | You must wait.
+```
+
+`-wornir` 的意思是“一定不能”。要说“用不着”，就把整件事放进盒子，说自己不需要它：
+
+```nya
+róyur pamimin punónir nya.
+去-盒 你-施 要-不 见
+你不用走。 | You don't have to go.
 ```
 
 `-wur` 是扑空，差一点就成了：
@@ -557,6 +565,14 @@ mi mrumaupimmin wímor nya.
 没有人看见我。 | Nobody saw me.
 ```
 
+“不全是”从另一头数：有几只不是。
+
+```nya
+maumunwan nirìnir nya.
+猫-众-些 黑的-不 见
+有些猫不是黑的。 | Not all cats are black.
+```
+
 命令是 `-rur`，请求是 `-yer`。`pru` 是慢慢眨一下眼，猫表示善意的办法：单说是打招呼，跟在话后面是客气。
 
 ```nya
@@ -681,6 +697,6 @@ yipoyan yipè wayu pomeráyer nya.
 4. `nya-script.ts` 画成猫。
 5. `nya-read.ts` 反过来把猫语拆成词根和词尾，给出标注和粗略的英文。
 
-反向那一步只管把意思说通，译出来的英文会有点硬。读英文靠的是手写的规则，长句、省略和俏皮话容易读错。词典有七百多个词干，管三千来个英文词，所以几个近义的英文词常常合用一个猫语词。
+反向那一步只管把意思说通，译出来的英文会有点硬。读英文靠的是手写的规则，长句、省略和俏皮话容易读错。词典有八百来个词干，管三千多个英文词，所以几个近义的英文词常常合用一个猫语词。
 
 改词典就改 `src/data/nya-lexicon.txt`，然后运行 `node scripts/check-nya.mjs --write`。它会查同音冲突，重建词典文件，并把这份文档里的例句重算一遍。

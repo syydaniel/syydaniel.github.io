@@ -13,11 +13,11 @@ export interface Mod { kind: 'q' | 'n' | 'name' | 'num' | 'part'; lex?: Lex; num
 export interface NP {
   lex?: Lex; pro?: string; wh?: 'who' | 'what' | 'which'; num?: number; plural?: boolean; count?: number; ord?: boolean;
   dem?: string; poss?: NP; mods: Mod[]; gen: { np: NP; c: string }[]; rel?: { clause: Clause };
-  some?: boolean; dim?: boolean; hon?: boolean; box?: Clause; quote?: boolean; and?: { np: NP; or: boolean }[]; src: string; raw?: string; time?: boolean;
+  some?: boolean; dim?: boolean; hon?: boolean; box?: Clause; quote?: boolean; and?: { np: NP; or: boolean }[]; src: string; raw?: string; time?: boolean; through?: boolean;
 }
 export interface Obl { np?: NP; c: string; word?: string; clause?: Clause; ago?: boolean }
 export interface Clause {
-  subj?: NP; obj?: NP; obl: Obl[]; verb?: Lex; q?: Mod; pred?: NP; than?: NP; ends: string[]; adv: { stem: string; w: string; more?: boolean }[]; loose: NP[];
+  subj?: NP; obj?: NP; obl: Obl[]; verb?: Lex; q?: Mod; pred?: NP; than?: NP; ends: string[]; adv: { stem: string; w: string; more?: boolean; most?: boolean }[]; loose: NP[];
   neg?: boolean; passive?: boolean; topic?: boolean; accident?: boolean; imp?: boolean; soft?: boolean; ev?: 'o' | 'e' | 'i'; blink?: boolean;
   join?: 'and' | 'but' | 'or' | 'so'; next?: Clause; interj?: string[]; wh?: boolean; place?: boolean; gap?: 'obj';
 }
@@ -37,7 +37,7 @@ const DEGREE = dict('better:good more|best:good most|worse:bad more|worst:bad mo
 
 // ---------- the small words ----------
 export const CASES: Record<string, string> = dict('in:yun|inside:yun|within:yun|into:yun ron|on:yan|upon:yan|onto:yan ron|over:yan|above:yan|atop:yan|under:mon|below:mon|beneath:mon|underneath:mon|behind:mon|at:pon|to:ron|toward:ron|towards:ron|from:ran|off:ran|since:ran pen|until:ron pen|till:ron pen|after:ran pen|before:nin pen|during:pen|with:wen|without:nin|except:nin|by:men|via:ren|through:ren|throughout:ren|along:ren|across:ren|past:ren|near:yon|beside:yon|besides:yon|around:yon|round:yon|between:yin|among:yin|amongst:yin|amid:yin|for:nen|about:nan|regarding:nan|concerning:nan|against:run|opposite:run|facing:run|like:yen|unlike:nin yen|as:rin|than:win|of:non|per:yun|out:ran|versus:run|vs:run|plus:wen|beyond:ran|despite:run|towards:ron|aboard:yan|up:yan|down:mon');
-const PHRASES: Record<string, string> = dict('out of:from|because of:owing|next to:near|in front of:facing|on top of:on|instead of:without|according to:according|as well as:plus|such as:like|in order to:to|due to:owing|thanks to:owing|close to:near|far from:from|a lot of:many|lots of:many|plenty of:many|a couple of:few|a few:few|a little:abit|a bit:abit|a lot:alot|kind of:abit|sort of:abit|no longer:nolonger|not yet:notyet|by accident:accidentally|by mistake:accidentally|by chance:accidentally|on purpose:deliberately|each other:eachother|one another:eachother|at last:finally|at first:firstly|of course:certainly|for example:forexample|as if:asif|even though:although|as soon as:when|so that:sothat|over there:yonder|out there:yonder|at least:atleast|a hundred:hundred|a thousand:thousand|a million:million|look for:look-for|looks for:look-for|looking for:look-for:G|looked for:look-for:D|wake up:wake|woke up:woke|get up:wake|got up:woke|right now:now|the other day:recently|used to:usedto|going to:goingto|have to:haveto|has to:hasto|had to:hadto|able to:ableto|about to:aboutto|good morning:hello|good night:goodbye|see you:goodbye|thank you:thanks|excuse me:sorry|come back:return|came back:returned|comes back:returns|coming back:returning|go back:return|went back:returned|turn into:become|turned into:became|turns into:becomes|pick up:lift|picked up:lifted|figure out:solve|find out:discover|found out:discovered|carry on:continue|give up:quit|gave up:quit|turn off:close|turn on:open|look after:look-after|looks after:look-after|full of:fullof|made of:madeof|made from:madeof|as for:asfor|when it comes to:asfor|all over:throughout|northern lights:northern-lights|milky way:milky-way|as well:also|at all:atall|in fact:actually|long ago:formerly');
+const PHRASES: Record<string, string> = dict('out of:from|because of:owing|next to:near|in front of:facing|on top of:on|instead of:without|according to:according|as well as:plus|such as:like|in order to:to|due to:owing|thanks to:owing|close to:near|far from:from|a lot of:many|lots of:many|plenty of:many|a couple of:few|a few:few|a little:abit|a bit:abit|a lot:alot|kind of:abit|sort of:abit|no longer:nolonger|not yet:notyet|by accident:accidentally|by mistake:accidentally|by chance:accidentally|on purpose:deliberately|each other:eachother|one another:eachother|at last:finally|at first:firstly|of course:certainly|for example:forexample|as if:asif|even though:although|as soon as:when|so that:sothat|over there:yonder|out there:yonder|at least:atleast|a hundred:hundred|a thousand:thousand|a million:million|look for:look-for|looks for:look-for|looking for:look-for:G|looked for:look-for:D|wake up:wake|woke up:woke|get up:wake|got up:woke|right now:now|the other day:recently|used to:usedto|going to:goingto|have to:haveto|has to:hasto|had to:hadto|able to:ableto|about to:aboutto|good morning:hello|good night:goodbye|thank you:thanks|excuse me:sorry|come back:return|came back:returned|comes back:returns|coming back:returning|go back:return|went back:returned|turn into:become|turned into:became|turns into:becomes|pick up:lift|picked up:lifted|figure out:solve|find out:discover|found out:discovered|carry on:continue|give up:quit|gave up:quit|turn off:close|turn on:open|look after:look-after|looks after:look-after|full of:fullof|made of:madeof|made from:madeof|as for:asfor|when it comes to:asfor|all over:throughout|northern lights:northern-lights|milky way:milky-way|as well:also|at all:atall|in fact:actually|long ago:formerly');
 const PRO = dict('i:mi|youandi:wemi|me:mi|you:pami|he:rami|him:rami|she:rami|her:rami|it:it|we:mimun|us:mimun|they:ramimun|them:ramimun');
 const POSS = dict('my:mi|your:pami|his:rami|her:rami|its:it|our:mimun|their:ramimun|mine:mi|yours:pami|hers:rami|ours:mimun|theirs:ramimun');
 const SELF = set('myself yourself himself herself itself ourselves yourselves themselves oneself');
@@ -54,10 +54,10 @@ export const SUBS: Record<string, string> = dict('because:ran|since:ran|as:pen|w
 const WH = dict('what:mru|who:mrumau|whom:mrumau|which:mru|whose:mrumau|where:mrupon|when:mrupen|why:mrunen|how:mrumen');
 const INTJ = dict('hello:hello|hi:hello|hey:hello|yes:yes|yeah:yes|yep:yes|no:no|nope:no|please:please|thanks:thanks|bye:bye|goodbye:bye|oh:oh|ah:oh|wow:oh|ouch:oh|ok:ok|okay:ok|welcome:hello');
 // Adverbs that become an ending on the verb, a sense at the end of the sentence, or a pointing word.
-const ENDADV = dict('always:mur|often:mur|usually:mur|regularly:mur|frequently:mur|constantly:mur|sometimes:mur|already:yor|just:just|abit:pir|still:por|almost:wur|nearly:wur|nolonger:rar|anymore:rar|deliberately:mer');
+const ENDADV = dict('always:mur|often:mur|usually:mur|regularly:mur|frequently:mur|constantly:mur|sometimes:mur|already:yor|just:just|abit:pir|still:por|overmuch:war|almost:wur|nearly:wur|nolonger:rar|anymore:rar|deliberately:mer');
 const EVADV = dict('maybe:i|perhaps:i|possibly:i|probably:i|likely:i|presumably:e|apparently:e|evidently:e|seemingly:e|obviously:e|reportedly:o|supposedly:o|allegedly:o');
 const HEREADV = dict('here:mripon|there:mrepon|yonder:mrapon|now:mripen|then:mropen|therefore:mroran|thus:mroran|hence:mroran|somewhere:mrupon wun|nowhere:mrupon pim|everywhere:womu pon|anywhere:mrupon wun|recently:mripen|so:mroran');
-const DROPADV = set('atall even quite rather ever else yet however moreover furthermore indeed forexample atleast firstly though either neither etc morethan lessthan yet simply basically literally anyway');
+const DROPADV = set('atall even quite rather ever else yet however moreover furthermore indeed forexample atleast firstly though either etc morethan lessthan yet simply basically literally anyway');
 const VERY = set('very so really extremely incredibly truly absolutely super pretty highly particularly especially deeply awfully terribly');
 const CONTROL = dict('want:ner|wish:ner|need:wor|try:wir|attempt:wir|start:per|begin:per|stop:rar|quit:rar|keep:por|continue:por|finish:pur|fail:wur|learn:nor|manage:nor');
 const CAUSE = set('make let help have get cause');
@@ -67,7 +67,7 @@ const MINDV = set('think guess feel suppose believe suspect');
 const LINKV = set('seem look sound smell taste appear'), BECOME = set('become get turn grow go');
 const PERCEIVE = set('see hear watch feel notice find');
 const CLAUSAL = set('know think say tell believe hope hear see feel find mean wish guess suppose show realise realize notice remember forget suspect imagine dream learn discover decide promise claim suggest assume estimate explain understand seem look sound appear reveal prove fear worry swear bet pretend');
-const COMPL = set('like love hate prefer decide plan hope expect promise agree refuse learn forget remember need want intend choose ask wish enjoy know dare');
+const COMPL = set('like love hate prefer decide plan hope expect promise agree refuse learn forget remember need want intend choose ask wish enjoy know dare pretend');
 const MOTION = set('go come return walk run arrive travel fly drive hurry head get sail move');
 const WEATHER = set('rain snow thunder');
 const TITLES = set('mr mrs ms dr prof professor sir madam king queen president');
@@ -85,6 +85,25 @@ const NORMAL: [RegExp, string][] = [
   [/\b(it|that|what|where|who|there|here|he|she|how|when|this)'s\b/gi, '$1 is'], [/s'(?=\s|$)/g, "s 's"], [/'s\b/g, " 's"], [/\b(dr|mr|mrs|ms|prof|mt|st|no|vs|etc|e\.g|i\.e)\.(?=\s)/gi, '$1'],
   [/\s[-\u2013\u2014]+\s|\u2014/g, ' , ']
 ];
+// Turns of phrase that mean something other than their words.
+const NTH = (_: string, n: string) => `the ${NUMS[n.toLowerCase()] ?? n}th hour`;
+const IDIOM: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/\bneither ([^.,;!?]+?) nor\b/gi, 'neither $1 and'], [/\bno one\b/gi, 'nobody'], [/\bvery much\b/gi, 'alot'], [/\bso much(?=\s*(?:[.,!?]|$))/gi, 'alot'],
+  [/\b([a-z]+|\d+) o'clock\b/gi, NTH], [/(^|[.!?]\s+)see you(?: soon| later| around)?(?=\s*(?:[.!?]|$))/gi, '$1goodbye'], [/(^|[.!?]\s+)see you (?=[a-z])/gi, '$1I will see you '],
+  [/\b(do|does|did) not (?:have|need) to\b/gi, '$1 not need to'], [/\bwould rather\b/gi, 'want to'], [/\bwould (you|he|she|they|we|i) like\b/gi, 'do $1 want'], [/\b(i|you|he|she|we|they) would like\b/gi, '$1 want'],
+  [/\bas (?!soon|well|long|far|much|many|few|if|though)([a-z]+) as\b/gi, '$1 as'], [/\bas long as\b/gi, 'if'],
+  [/\b(am|is|are|was|were|be|been) ((?:[\w-]+ )?[\w-]+ (?:years?|months?|weeks?|days?)) old\b/gi, '$1 $2'],
+  [/\bthe (\w+er|more|less) ((?:you|we|they|i|he|she|it) [^,.;!?]+), the (\w+er|more|less) ((?:you|we|they|i|he|she|it) [^,.;!?]+)/gi, 'if $2 $1, $4 $3'],
+  [/\btoo much(?=\s*(?:[.,!?]|$))/gi, 'overmuch'], [/\bboth ((?:the|my|your|a|his|her|our|their) [\w ]+? and )/gi, '$1'], [/\b(is|are|was|were) ((?:[\w-]+ )?[\w-]+ (?:kilometres|kilometers|metres|meters|miles|centimetres)) (long|high|tall|deep|wide)\b/gi, '$1 $3 via $2'],
+  [/\bget(s?) (?=there\b|here\b|home\b|to the\b)/gi, 'arrive$1 '], [/\bgot (?=there\b|here\b|home\b|to the\b)/gi, 'arrived '],
+  [/\b(?!(?:this|that|it|he|she|who|which|here|there|what)\b)([a-z]+) (is|was) the one (?=with|that|who|which|in|on|from|by|under)/gi, '$1 $2 the $1 '],
+  [/\b(?:much|far|even|a lot) (?=(?:\w+er than|more|better|worse|bigger|smaller|older|younger)\b)/gi, ''],
+  [/\bleft ((?:the|my|your|his|her|our|their) \w+) open\b/gi, 'did not close $1'], [/\bleave ((?:the|my|your|his|her|our|their) \w+) open\b/gi, 'do not close $1'],
+  [/\bhow often\b/gi, 'how many times'], [/\bwhat (?:kind|sort|type) of\b/gi, 'which'], [/\bnot (?:all|every) (?=[a-z])/gi, 'neither some '], [/\bnot to (?=[a-z])/gi, 'to not '],
+  [/, (?:do|does|did|is|are|was|were|can|could|will|would|have|has|had)(?: not)? (?:you|he|she|it|they|we|i|there)\s*(?=\?)/gi, ''],
+  [/\bit (?:is|was) ((?:the|my|your|his|her|our|their|a) [\w ]+?) who\b/gi, '$1'], [/\bnamed after\b/gi, 'named from'], [/\b(hundred|thousand|million)s of\b/gi, '$1'],
+  [/\b(?:inside|indoors)(?=\s*(?:[.,!?]|$|(?:when|because|and|but|if|until|while|all|today|tonight|tomorrow|now|again|with|for)\b))/gi, 'indoors'], [/\b(?:outside|outdoors)(?=\s*(?:[.,!?]|$|(?:when|because|and|but|if|until|while|all|today|tonight|tomorrow|now|again|with|for)\b))/gi, 'outdoors']
+];
 const TOKEN = /[A-Za-z][A-Za-z]*\d[A-Za-z\d]*|[A-Za-z\u00c0-\u024f]+(?:-[A-Za-z\u00c0-\u024f]+)*|'s\b|\d[\d,]*(?:\.\d+)?(?:st|nd|rd|th|s|%)?|[.!?\u2026]+(?=\s|$|["')])|[,;:()"/&+]|[\u3000-\u9fff\uff00-\uffef]+/g;
 
 // How well one part of speech follows another. Anything not listed is unlikely.
@@ -99,7 +118,7 @@ const FOLLOW: Record<string, string> = {
   A: 'V.9 Q1.1 A.3 B.5 E.7 G.5 P.6 D.4 R.4 $.6 ,.5 C.4 N-.1 X.3 S.3 M.4 T.3 O0 W.2 Z.2 I-1',
   R: 'D1.6 N1.1 O1.6 Q.8 G.8 M.9 W.5 A.1 E-.3 $-.4 R0 S-.5 P-2 V-5 X-4 C-1 ,-.8 B-5 T-3',
   X: 'Z1.4 B1.6 G1.6 E1.6 D.9 Q1.2 N.3 A.8 P1 R.8 X.9 T.3 W.3 $.1 O0 M.5 S.2 C-.5 ,-.3 V-3',
-  T: 'B2.6 A-.5',
+  T: 'B2.6 X1.9 A-.5',
   C: 'V.6 N.5 D.6 P.7 Q.5 G.4 E.3 B.5 R.4 A.5 X.2 S.4 M.4 O.1 W.3 Z.2 T.3 I.2 ,-.5',
   S: 'P1.4 D1.1 N.8 A.4 G.4 E.2 X0 Q.4 M.4 V-.6 S.1 O-.5 R.2 W.1 T0',
   W: 'X1.1 V.9 P.9 D.6 N.6 Q.4 A.3 T.6 M0 $.1 ,0 R.1 C-.3 O-1 S-.6',
@@ -129,6 +148,7 @@ export class Reader {
     const c: Cand[] = [], add = (t: Tag, s = 0, x: Partial<Cand> = {}) => c.push({ t, s, ...x });
     const done = () => { this.cache.set(key, c); return c; };
     if (w === 'letus') { add('I', 2); return done(); }
+    if (w === 'indoors' || w === 'outdoors') { add('A', 1); return done(); }
     if (w === "'s") { add('K', 1); add('X', -1, { base: 'be' }); return done(); }
     if (/^\d/.test(w)) {
       const n = Number(w.replace(/[^\d.]/g, ''));
@@ -164,7 +184,7 @@ export class Reader {
     if (w in NUMS) add('M', .8, { num: Number(NUMS[w]) });
     if (w in ORDS && w !== 'second') add('Q', .5, { num: Number(ORDS[w]), ord: true });
     if (w === 'second') add('Q', .2, { num: 2, ord: true });
-    if (w in ENDADV || w in EVADV || w in HEREADV || DROPADV.has(w) || VERY.has(w) || w === 'too' || w === 'accidentally' || w === 'alot' || w === 'once' || w === 'twice' || w === 'ago') add('A', w === 'pretty' ? -.4 : .4);
+    if (w in ENDADV || w in EVADV || w in HEREADV || DROPADV.has(w) || VERY.has(w) || w === 'too' || w === 'neither' || w === 'accidentally' || w === 'alot' || w === 'once' || w === 'twice' || w === 'ago') add('A', w === 'pretty' ? -.4 : .4);
     if (w in DEGREE) { const [b, d] = DEGREE[w].split(' '); const e = this.look(b); add('Q', .5, { stem: e?.q, base: b, deg: d as 'more' | 'most' }); add('A', .1, { stem: e?.q, base: b, deg: d as 'more' | 'most' }); }
     if (w === 'kitten' || w === 'kittens' || w === 'puppy' || w === 'puppies') add('N', 1, { stem: w[0] === 'k' ? 'mau' : 'wopamau', dim: true, pl: w.endsWith('s') });
     if (c.length && c.every((x) => 'DPRSWXCTI'.includes(x.t)) && !this.open.has(w)) return done();
@@ -215,15 +235,26 @@ export class Reader {
     return ok;
   }
 
-  private tag(ws: string[], asks = false): Tok[] {
+  private tag(ws: string[], asks = false, closed = false): Tok[] {
     const toks: Tok[] = [], busy: boolean[] = []; let b0 = false;
     ws.forEach((raw, i) => {
       const w = raw.toLowerCase();
-      const c = /^[,;:()"/]$/.test(raw) ? [{ t: ',' as Tag, s: 0 }] : /^[\u3000-\uffef]/.test(raw) ? [{ t: 'N' as Tag, s: 0, name: true }] : this.cands(w, raw, i === 0 || /^[,;:("]$/.test(ws[i - 1] ?? ''));
+      let c: Cand[] = /^[,;:()"/]$/.test(raw) ? [{ t: ',' as Tag, s: 0 }] : /^[\u3000-\uffef]/.test(raw) ? [{ t: 'N' as Tag, s: 0, name: true }] : this.cands(w, raw, i === 0 || /^[,;:("]$/.test(ws[i - 1] ?? ''));
+      if (asks && w in DO && i < 5 && (!i || toks[0].w in WH) && i < ws.length - (i ? 2 : 1) && !toks.some((k) => k.w in DO)) c = c.filter((x) => x.t === 'X'); // How much water does ...
+      if (/^(late|early)$/.test(w) && i > 1 && toks[i - 1].c.some((x) => x.t === 'A') && !(ws[i + 1] && /^[a-z]/i.test(ws[i + 1])) && toks.some((k) => k.c.some((x) => x.t === 'V')) && c.some((x) => x.t === 'A')) c = c.filter((x) => x.t === 'A'); // came home late
+      if (w === 'that' && i && CLAUSAL.has(toks[i - 1].c.find((x) => 'BV'.includes(x.t))?.base ?? toks[i - 1].w) && /[^s]s$/.test(ws[i + 1] ?? '') && !((ws[i + 1] ?? '').toLowerCase() in BE)) c = c.filter((x) => x.t === 'S'); // believe that cats
+      if (w === 'all' && LOOSE_TIME.has((ws[i + 1] ?? '').toLowerCase())) c = c.filter((x) => x.t === 'D'); // all night
+      if (asks && w === 'there' && i && toks[i - 1].w in BE) c = [{ t: 'P', s: 2 }]; // Is there any fish?
       toks.push({ w, raw, c, t: c[0].t, x: c[0] });
       // since the last break, has there been a word that can only be a verb?
       if (c.some((x) => ',CSWP'.includes(x.t))) b0 = false; busy.push(b0); if (c.every((x) => 'VBE'.includes(x.t)) || (toks.length > 1 && toks[toks.length - 2].c[0].t === 'P' && c.some((x) => x.t === 'V'))) b0 = true;
     });
+    // "Cats like water": when nothing else in the sentence can be its verb, "like" is
+    const like = toks.findIndex((k) => k.w === 'like'); if (like > 0 && closed && !toks.some((k, i) => i !== like && k.c.some((x) => 'VX'.includes(x.t) && !(x.t === 'V' && k.c.some((q) => 'NQ'.includes(q.t)))))) toks[like].c = toks[like].c.filter((x) => x.t !== 'R');
+    toks.forEach((k, i) => { if (k.w === 'still' && toks[i + 1] && toks[i + 1].c[0].t !== ',' && toks[i - 1]?.c[0].t !== 'D') k.c = k.c.filter((x) => x.t !== 'Q'); });
+    // "Wait for me!", "Look at the moon.": a first word that could be an order is one, if there is no other verb
+    const b = toks[0]?.c.find((x) => x.t === 'B'), w1 = toks[1]?.w ?? '';
+    if (b && closed && !asks && !WEATHER.has(toks[0].w) && !(toks[0].w in INTJ) && (/^(at|for|to|after|out|into|up|down)$/.test(w1) || OBJ.has(w1) || w1 in POSS || w1 in DEM || /^(it|you|the|a|an)$/.test(w1)) && !toks.slice(1).some((k) => k.c.some((x) => 'VX'.includes(x.t) && !k.c.some((q) => 'NQAR'.includes(q.t))))) toks[0].c = [{ ...b, s: 2 }];
     // Viterbi: the best run of tags for the whole sentence
     let prev = [{ s: 0, t: '^', from: -1, x: {} as Cand }]; const back: { s: number; t: string; from: number; x: Cand }[][] = [prev];
     for (let i = 0; i < toks.length; i++) {
@@ -233,6 +264,7 @@ export class Reader {
           const p = prev[k]; let s = p.s + move(p.t, x.t);
           if (p.t === 'N' && (x.t === 'V') && !x.past) s += x.third ? (p.x.pl ? -1.2 : .3) : p.x.pl ? .2 : -1.1;
           if (p.t === 'N' && x.t === 'V' && busy[i] && toks[i].c.some((q) => q.t === 'N')) s -= 1.8;
+          if (p.t === 'C' && x.t === 'V' && x.third && toks.slice(0, i - 1).some((q, n) => n > 0 && q.c.some((y) => y.t === 'V' && y.third))) s += .9; // sleeps by day and hunts at night
           if (p.t === 'P' && x.t === 'V' && !x.past && x.third) s -= /^(i|you|we|they)$/.test(toks[i - 1].w) ? 2 : 0;
           if (p.t === 'X') {
             const a = toks[i - 1].w, modal = a in MODAL || p.x.base === 'do' || /to$/.test(a);
@@ -240,8 +272,8 @@ export class Reader {
           }
           if (s > best) { best = s; from = k; }
         }
-        if ((x.t === 'B' || (asks && 'QGE'.includes(x.t))) && prev.some((p) => 'NO'.includes(p.t))) for (let j = i - 1; j >= Math.max(0, i - 6); j--) {
-          const b = toks[j].c.find((q) => q.base && (CAUSE.has(q.base) || PERCEIVE.has(q.base) || (asks && j < 3 && q.t === 'X')));
+        if (!(toks[i - 1]?.w in DEM && toks[i].c.some((q) => q.t === 'N')) && (x.t === 'B' || (asks && 'QGE'.includes(x.t))) && prev.some((p) => 'NO'.includes(p.t))) for (let j = i - 1; j >= Math.max(0, i - 6); j--) {
+          const b = toks[j].c.find((q) => q.base && (CAUSE.has(q.base) || PERCEIVE.has(q.base) || (asks && j < 5 && q.t === 'X')));
           if (b && (x.t === 'B' ? b.base !== 'be' : b.base !== 'do')) { best += 3; break; }
         }
         if (asks && x.t === 'X' && i < 3 && !toks.slice(0, i).some((q) => 'VXPN'.includes(q.c[0].t))) best += 1.5;
@@ -255,11 +287,15 @@ export class Reader {
   }
 
   read(text: string): Sentence[] {
-    let s = String(text); for (const [re, to] of NORMAL) s = s.replace(re, to);
+    let s = String(text); for (const [re, to] of NORMAL) s = s.replace(re, to); for (const [re, to] of IDIOM) s = s.replace(re, to as string);
     const out: Sentence[] = []; let ws: string[] = [];
     const flush = (end: string) => {
-      ws = this.phrases(ws);
-      if (ws.some((w) => /[^,;:()"/]/.test(w))) out.push({ clauses: new Parser(this.tag(ws, end.includes('?')), end).sentence(), end, raw: ws.join(' ') }); else if (end && out.length && !out[out.length - 1].end) out[out.length - 1].end = end;
+      ws = this.phrases(ws); let not = false;
+      if (end.includes('?')) { // Why don't you, isn't the cat: the "not" belongs to the verb, further on
+        const a = ws.findIndex((w) => /^not$/i.test(w)), x = (ws[a - 1] ?? '').toLowerCase();
+        if ((a === 1 || (a === 2 && /^(why|where|when|how)$/i.test(ws[0]))) && (x in BE || x in DO || x in HAVE || x in MODAL)) { ws.splice(a, 1); not = true; }
+      }
+      if (ws.some((w) => /[^,;:()"/]/.test(w))) out.push({ clauses: new Parser(this.tag(ws, end.includes('?'), !!end), end, not).sentence(), end, raw: ws.join(' ') }); else if (end && out.length && !out[out.length - 1].end) out[out.length - 1].end = end;
       ws = [];
     };
     for (const line of s.split(/\n+/)) {
@@ -297,16 +333,21 @@ const isTime = (np?: NP) => !!np && !np.wh && (!!np.time || (!!np.lex?.stem && /
 class Parser {
   i = 0;
   private gapped = false;
+  private aux = false; // "What is the cat doing?": the -ing word belongs to "is"
+  /** The subject of a question, which stands behind its helper verb. */
+  private asked(): NP { const x = this.k[this.i]; this.aux = x.x.base === 'be' || x.x.base === 'have'; this.k.splice(this.i, 1); const np = this.np(true); this.k.splice(this.i, 0, x); this.aux = false; return np; }
+  private inf() { return this.t === 'T' && (this.at(1) === 'B' || this.ww(1) === 'be' || (this.at(1) === 'Z' && (this.at(2) === 'B' || this.ww(2) === 'be'))); }
   private front = false; // "For my thesis I ...": the I starts the sentence
   private told = false; // after "told the man", that belongs to the verb
   private k: Tok[];
   private end: string;
-  constructor(k: Tok[], end: string) { this.k = k; this.end = end; }
+  private not: boolean; // a "not" that came before the subject
+  constructor(k: Tok[], end: string, not = false) { this.k = k; this.end = end; this.not = not; }
   /** The same question, asked again after the parser has moved on. */
   private is(tag: string) { return this.t === tag; }
   private get t(): string { return this.k[this.i]?.t ?? '$'; }
   private get w() { return this.k[this.i]?.w ?? ''; }
-  private at(n: number) { return this.k[this.i + n]?.t ?? '$'; }
+  private at(n: number): string { return this.k[this.i + n]?.t ?? '$'; }
   private ww(n: number) { return this.k[this.i + n]?.w ?? ''; }
   private lex(k: Tok): Lex { return k.x.loan ? { loan: k.x.loan, w: k.raw } : { stem: k.x.stem, w: k.x.base ?? k.w }; }
 
@@ -325,7 +366,7 @@ class Parser {
 
   /** Is there a noun phrase here with a finite verb straight after it? Then a new clause begins. */
   private clauseAhead(): boolean {
-    let j = this.i, seen = false;
+    let j = this.i, seen = false; if (this.gapped && TODAY.has(this.w)) return false;
     for (; j < this.k.length; j++) {
       const t = this.k[j].t;
       if (t === 'P') { seen = true; continue; }
@@ -366,9 +407,9 @@ class Parser {
         else { return Object.assign(c, v, { obl: [...c.obl, ...v.obl], adv: [...c.adv, ...v.adv], ends: v.ends, box: true }); }
       } else if (FIN.includes(this.t) && !c.wh && 'POD'.includes(this.at(1)) && this.t === 'X' && this.end.includes('?')) {
         // Is the cat asleep? Did you see it?
-        const x = this.k[this.i]; this.k.splice(this.i, 1); const np = this.np(true); this.k.splice(this.i, 0, x); c.subj = np;
+        c.subj = this.asked();
       } else if (this.t === 'X' && this.end.includes('?') && 'NQM'.includes(this.at(1))) {
-        const x = this.k[this.i]; this.k.splice(this.i, 1); const np = this.np(true); this.k.splice(this.i, 0, x); c.subj = np;
+        c.subj = this.asked();
       } else if ('PODNQMEG'.includes(this.t) && this.t !== '$') {
         const np = this.np(true);
         while (isTime(np) && !np.and && 'PD'.includes(this.t) && !FIN.includes(this.t)) { c.obl.push({ np: { ...np }, c: 'pen' }); np.mods = []; np.gen = []; const n2 = this.np(true); Object.assign(np, { lex: undefined, pro: undefined, box: undefined, time: undefined, count: undefined, dem: undefined, poss: undefined, rel: undefined, and: undefined, num: undefined, plural: undefined, some: undefined, wh: undefined }, n2); if (!isTime(np)) break; }
@@ -383,7 +424,7 @@ class Parser {
     // ---- the verb
     const had = this.i;
     if ('VXBZGE'.includes(this.t)) {
-      const imp = !c.subj && !gap && !c.join && !c.wh && (this.t === 'B' || (this.w === 'do' && this.ww(1) === 'not') || (this.t === 'V' && !this.k[this.i].x.past && !this.k[this.i].x.third)) || (!c.subj && !gap && !!c.join && !!before?.imp && 'BV'.includes(this.t));
+      const imp = !c.subj && !gap && !c.join && !c.wh && (this.t === 'B' || this.w === 'be' || (this.w === 'never' && 'BV'.includes(this.at(1))) || (this.w === 'do' && this.ww(1) === 'not') || (this.t === 'V' && !this.k[this.i].x.past && !this.k[this.i].x.third)) || (!c.subj && !gap && !!c.join && !!before?.imp && 'BV'.includes(this.t));
       this.verb(c, false); if (imp) c.imp = true;
       this.after(c, !!gap);
     } else if (this.i === save && !c.subj) {
@@ -431,21 +472,23 @@ class Parser {
     else if ((w === 'what' || w === 'which') && 'NQ'.includes(this.t)) { const h = this.np(false); h.wh = 'which'; np = h; }
     this.wh(c, np);
   }
+  /** "the longest", with no noun behind it: that is a quality */
+  private most(n: number) { if (this.at(n) !== 'D' || this.ww(n) !== 'the') return false; let j = n + 1, deg = false; while ('QA'.includes(this.at(j)) && this.at(j) !== '$') { deg ||= this.k[this.i + j].x.deg === 'most'; j++; } return deg && !'NMGE'.includes(this.at(j)); }
   private wh(c: Clause, np: NP) {
-    if (this.t === 'V' || (this.t === 'X' && !'POD'.includes(this.at(1)) && !(this.at(1) === 'N' && this.k[this.i].x.base === 'do'))) { c.subj = np; return; }
+    if (this.t === 'V' || (this.t === 'X' && this.most(1)) || (this.t === 'X' && !'POD'.includes(this.at(1)) && !(this.at(1) === 'N' && this.k[this.i].x.base === 'do'))) { c.subj = np; return; }
     if (this.t === 'X') { // What did the cat eat? What is this?
-      const be = this.k[this.i].x.base === 'be'; const x = this.k[this.i]; this.k.splice(this.i, 1); c.subj = this.np(true); this.k.splice(this.i, 0, x);
-      if (be && !'BGEV'.includes(this.at(1))) c.pred = np; else c.obj = np; return;
+      const be = this.k[this.i].x.base === 'be'; c.subj = this.asked();
+      if (be && !'BGEV'.includes(this.at(1))) c.pred = np; else if (isTime({ ...np, wh: undefined })) c.obl.push({ np, c: 'pen' }); else c.obj = np; return;
     }
     c.obj = np; if ('PDNQ'.includes(this.t)) c.subj = this.np(true);
   }
   private auxQ(c: Clause) {
-    if ('PODNQM'.includes(this.at(1))) { const x = this.k[this.i]; this.k.splice(this.i, 1); c.subj = this.np(true); this.k.splice(this.i, 0, x); }
+    if ('PODNQM'.includes(this.at(1))) c.subj = this.asked();
   }
 
   // ---- the verb and its helpers
   private verb(c: Clause, bare: boolean) {
-    let be = false, have = false, last = '', past = false;
+    let be = false, have = false, last = '', past = false; if (this.not) { c.neg = !c.neg; this.not = false; }
     for (let g = 0; g < 30; g++) {
       const k = this.k[this.i]; if (!k) break;
       if (k.t === 'Z') { if (k.w === 'never') c.ends.push('mur'); if (k.w === 'notyet') c.ends.push('por'); c.neg = !c.neg; this.i++; continue; }
@@ -455,7 +498,7 @@ class Parser {
       const w = k.w; this.i++; last = w;
       if (w === 'goingto' || w === 'aboutto') { c.ends.push('yar'); be = false; continue; }
       if (w === 'ableto') { c.ends.push('nor'); be = false; continue; }
-      if (w in MODAL) { const m = MODAL[w]; if (m === '?') { c.ev = 'i'; } else { c.ends.push(m); if (w === 'usedto' || w === 'hadto') c.ends.push('mor'); if (w === 'could') past = false; } be = have = false; continue; }
+      if (w in MODAL) { const m = MODAL[w]; if (m === '?') { if (this.end.includes('?')) c.ends.push('nor'); else c.ev = 'i'; } else { c.ends.push(m); if (w === 'usedto' || w === 'hadto') c.ends.push('mor'); if (w === 'could') past = false; } be = have = false; continue; }
       if (k.x.base === 'be') { be = true; if (k.x.past) past = true; if (w === 'been' && have) { /* have been */ } continue; }
       if (k.x.base === 'have') { have = true; if (k.x.past) past = true; if (c.ends.includes('wor')) c.ev = 'e', c.ends.splice(c.ends.indexOf('wor'), 1); continue; }
       if (k.x.base === 'do') { if (k.x.past) past = true; continue; }
@@ -465,9 +508,15 @@ class Parser {
       c.verb = { stem: 'no', w: 'have' }; if (past) c.ends.push('mor'); return;
     }
     if (last && !be && !have && this.k[this.i - 1]?.x.base === 'do' && !(k && 'BVGE'.includes(k.t))) { c.verb = { stem: 'me', w: 'do' }; if (past) c.ends.push('mor'); return; }
+    if (be && !have && k?.t === 'E') { // "is closed", "was broken": how it is, unless somebody is said to do it
+      const q = k.c.find((x) => x.t === 'Q'); let j = 1; while (this.at(j) !== '$' && this.at(j) !== ',' && this.ww(j) !== 'by') j++;
+      if (q && this.ww(j) !== 'by') { k.t = 'Q'; k.x = q; }
+    }
     if (k && 'VBGE'.includes(k.t) && !(be && k.t === 'B') && !(be && k.t === 'V' && !k.x.past)) {
+      if (be && k.t === 'G' && c.subj?.box) { this.i++; const v = blank(); v.verb = this.lex(k); this.after(v, true); c.pred = { box: v, mods: [], gen: [], src: 'to' }; return; }
       this.i++; c.verb = this.lex(k);
       if (k.t === 'G') { if (be) c.ends.push('ror'); if (past) c.ends.push('mor'); }
+      else if (be && !have && k.t === 'E' && k.x.base === 'go') c.ends.push(past ? 'mor' : 'yor'); // is gone: has left
       else if (be && (k.t === 'E' || k.t === 'V')) { c.passive = true; c.ends.push(have ? (past ? 'mor' : 'yor') : past ? 'mor' : ''); }
       else if (have) c.ends.push(past ? 'mor' : 'yor');
       else if (k.x.past || past) c.ends.push('mor');
@@ -480,9 +529,10 @@ class Parser {
   /** want to sleep, stop eating, make her laugh: one verb with an ending in Nya */
   private control(c: Clause, k: Tok) {
     const b = k.x.base ?? k.w;
+    if (/^(stay|remain)$/.test(b) && !c.ends.includes('por')) c.ends = ['por', ...c.ends]; // to go on being there
     if (b === 'feed') c.ends = ['mar', ...c.ends]; // to make someone eat
     if (b === 'help' && !c.passive && (this.t === 'B' || (this.t === 'T' && this.at(1) === 'B'))) { if (this.t === 'T') this.i++; const v = this.k[this.i++]; c.ends = [HELP, ...c.ends]; c.verb = this.lex(v); return; }
-    if (b in CONTROL && !c.passive) {
+    if (b in CONTROL && !c.passive && !(b === 'need' && c.neg)) { // "need not" is no order to stay away
       const e = CONTROL[b];
       const inf = this.t === 'T' && this.at(1) === 'B', ing = this.t === 'G' && /^(start|begin|stop|quit|keep|continue|finish|try)$/.test(b);
       if (inf || ing) {
@@ -491,21 +541,22 @@ class Parser {
         c.ends = [e, ...c.ends]; c.verb = this.lex(v); this.control(c, v); return;
       }
     }
-    if (LINKV.has(b) && this.t === 'T' && this.at(1) === 'B') { this.i++; const v = this.k[this.i++]; if (b === 'seem' || b === 'appear') { c.ev = 'e'; if (v.w === 'be') { c.verb = undefined; this.copula(c); } else { c.verb = this.lex(v); this.control(c, v); } } else this.i -= 2; }
+    if (LINKV.has(b) && this.inf() && this.at(1) !== 'Z') { this.i++; const v = this.k[this.i++]; if (b === 'seem' || b === 'appear') { c.ev = 'e'; if (v.w === 'be') { c.verb = undefined; if (this.is('G')) { c.verb = this.lex(this.k[this.i++]); c.ends.push('ror'); } else { c.place = true; this.copula(c); } } else { c.verb = this.lex(v); this.control(c, v); } } else this.i -= 2; }
     if (b === 'happen' && this.t === 'T' && this.at(1) === 'B') { this.i++; const v = this.k[this.i++]; c.accident = true; c.verb = this.lex(v); }
   }
 
   private copula(c: Clause) {
     while (this.t === 'Z' || (this.t === 'A' && !(VERY.has(this.w) || this.w === 'too') )) { if (this.t === 'Z') { c.neg = !c.neg; this.i++; } else this.adverb(c); }
     if (c.pred || c.q) return;
-    if (this.quality()) { c.q = this.mod(); c.place = false; this.than(c); while (this.t === 'C' && this.at(1) === 'Q' && this.at(2) !== 'N') { this.i++; const m = this.mod(); c.next = undefined; (c.q as Mod & { also?: Mod[] }).also = [...((c.q as Mod & { also?: Mod[] }).also ?? []), m]; } return; }
+    if (this.most(0)) this.i++;
+    if (this.quality()) { c.q = this.mod(); c.place = false; if (this.w === 'enough') { this.i++; c.adv.push({ stem: 'yumu', w: 'enough' }); } this.than(c); while (this.t === 'C' && this.at(1) === 'Q' && this.at(2) !== 'N') { (c.q as Mod & { or?: boolean }).or = this.w === 'or'; this.i++; const m = this.mod(); c.next = undefined; (c.q as Mod & { also?: Mod[] }).also = [...((c.q as Mod & { also?: Mod[] }).also ?? []), m]; } return; }
     if (this.t === 'R' || this.t === '$' || this.t === ',') return; // where it is: "to stay"
-    if (this.t === 'A') return;
+    if (this.t === 'A' && !'QM'.includes(this.at(1))) return;
     if (this.t === 'T') { this.i++; const v = blank(); this.verb(v, true); this.after(v, false); c.pred = { box: v, mods: [], gen: [], src: 'to' }; c.place = false; return; }
     if (this.t === 'S' || this.t === 'W') { const w = this.w; if (w === 'that') { this.i++; c.pred = { box: this.clause(false), mods: [], gen: [], src: 'that' }; c.place = false; return; } if (this.w in WH) { c.pred = { box: this.embedded(), mods: [], gen: [], src: 'what' }; c.place = false; } return; }
-    if ('DNPOMEG'.includes(this.t)) {
+    if ('DNPOMEGQA'.includes(this.t)) {
       const ex = c.subj && c.subj.src === 'there';
-      const np = this.np(false); if (ex) { c.subj = np; return; }
+      const np = this.np(false); if (ex) { c.subj = np; if (this.is('G')) { const g = this.k[this.i++]; c.verb = this.lex(g); c.ends.push('ror'); c.place = false; this.control(c, g); } return; }
       c.pred = np; c.place = false;
     }
   }
@@ -517,43 +568,47 @@ class Parser {
     if (this.t === 'Q' && k.x.deg && (k.w === 'more' || k.w === 'most' || k.w === 'less' || k.w === 'least')) { const n = this.mod(); n.deg = k.x.deg; return n; }
     return k.x.ord && k.x.num ? { kind: 'num', num: k.x.num } : { kind: 'q', lex: this.lex(k), very, too, deg: k.x.deg ?? deg };
   }
-  private than(c: Clause) { if (this.t === 'R' && this.w === 'than') { this.i++; c.than = this.np(false); } else if (this.t === 'R' && this.w === 'as' && c.q) { this.i++; c.obl.push({ np: this.np(false), c: 'yen' }); } }
+  private than(c: Clause) { if (this.t === 'R' && this.w === 'than') { this.i++; c.than = this.clauseAhead() ? { box: this.clause(false), mods: [], gen: [], src: 'that' } : this.np(false); } else if (this.t === 'R' && this.w === 'as' && c.q) { this.i++; c.obl.push({ np: this.np(false), c: 'yen' }); } }
 
   // ---- everything after the verb
   private after(c: Clause, inner: boolean, noVerb = false) {
-    const b = c.verb?.w ?? '';
+    const b = c.verb?.w ?? ''; if (this.w === 'neither') this.adverb(c);
     if (!noVerb && c.verb && !c.passive) {
       if (LINKV.has(b) && this.quality()) { c.ev ??= 'e'; c.verb = undefined; c.q = this.mod(); this.than(c); }
       else if (BECOME.has(b) && this.quality()) { c.verb = undefined; c.q = this.mod(); c.ends.unshift('per'); this.than(c); }
       else if ((b === 'feel' || b === 'stay' || b === 'remain') && this.quality()) { const m = this.mod(); c.adv.push({ stem: m.lex?.stem ?? '', w: m.lex?.w ?? '' }); }
       else if ((this.t === 'S' && /^(that|if|whether)$/.test(this.w)) || ('PDNQM'.includes(this.t) && CLAUSAL.has(b) && this.clauseAhead())) {
-        if (this.t === 'S') this.i++;
+        const open = /^(if|whether)$/.test(this.w); if (this.t === 'S') this.i++;
         const s = this.clause(false);
         // "I think", "I heard", "they say", "it seems": Nya puts these in the last word
         const who = c.subj?.pro;
         if (who === 'mi' && MINDV.has(b) && !c.neg && !c.ends.includes('mor')) { this.hoist(c, s, 'i'); return; }
         if ((who === 'mi' && b === 'hear') || ((who === 'ramimun' || c.subj?.lex?.stem === 'pumau') && b === 'say')) { this.hoist(c, s, 'o'); return; }
         if (LINKV.has(b) && c.subj?.pro === 'it') { this.hoist(c, s, 'e'); return; }
-        c.obj = { box: s, quote: SAY.has(b), mods: [], gen: [], src: 'that' };
+        c.obj = { box: s, quote: SAY.has(b) && !open, mods: [], gen: [], src: 'that' };
       } else if (this.t === 'W' || (this.t === 'S' && /^(where|when|how|why)$/.test(this.w) && (CLAUSAL.has(b) || b === 'ask' || b === 'wonder'))) {
         c.obj = { box: this.embedded(), mods: [], gen: [], src: 'what' };
-      } else if (this.t === 'T' && this.at(1) === 'B' && COMPL.has(b)) {
+      } else if (this.inf() && COMPL.has(b)) {
         this.i++; const v = blank(); this.verb(v, true); this.after(v, true); c.obj = { box: v, mods: [], gen: [], src: 'to' };
       } else if (this.t === 'G' && !this.lone() && !/^(go|come|sit|stand)$/.test(b)) {
         const v = blank(); this.verb(v, true); this.after(v, true); c.obj = { box: v, mods: [], gen: [], src: 'to' };
+      } else if (this.most(0) && this.at(1) === 'Q') {
+        this.i++; const k = this.k[this.i++]; if (k.x.stem) c.adv.push({ stem: k.x.stem, w: k.x.base ?? k.w, more: true, most: true });
       } else if (this.t === 'Q' && this.k[this.i].x.deg && !'NQ'.includes(this.at(1))) {
         const k = this.k[this.i++]; if (k.x.stem) c.adv.push({ stem: k.x.stem, w: k.x.base ?? k.w, more: true });
       } else if ('ODNQMPEGA'.includes(this.t) && !(this.t === 'A')) {
         this.told = /^(tell|show|teach|ask|promise)$/.test(b); const np = this.np(false); this.told = false;
         if (np.lex?.stem === 'nepo' && MOTION.has(b)) c.obl.push({ np, c: 'ron' });
         else if (isTime(np) && !/^(spend|waste|take|need|have|like|love|enjoy|hate|want|remember|forget|miss|lose|save|see|watch)$/.test(b)) c.obl.push({ np, c: 'pen' });
-        else if (CAUSE.has(b) && this.t === 'B') { const v = this.k[this.i++]; c.obj = np; c.verb = this.lex(v); c.ends.unshift('mar'); const agent = c.subj; const inner2 = blank(); this.after(inner2, true); if (inner2.obj) { c.obl.push({ np, c: 'nen' }); c.obj = inner2.obj; } c.obl.push(...inner2.obl); c.subj = agent; }
+        else if (CAUSE.has(b) && this.t === 'B') { const v = this.k[this.i++]; c.obj = np; c.verb = this.lex(v); c.ends.unshift('mar'); const agent = c.subj; const inner2 = blank(); inner2.verb = c.verb; this.after(inner2, true); if (inner2.obj) { c.obl.push({ np, c: 'nen' }); c.obj = inner2.obj; } c.obl.push(...inner2.obl); c.subj = agent; }
         else if (CAUSE.has(b) && b === 'make' && this.quality()) { c.obj = np; c.verb = undefined; c.q = this.mod(); c.ends.unshift('mar'); }
-        else if ((this.t === 'T' && this.at(1) === 'B' && /^(want|ask|tell|allow|expect|need|like|teach|help|invite|let)$/.test(b))) { this.i++; const v = blank(); this.verb(v, true); this.after(v, true); v.subj = np; c.obj = { box: v, mods: [], gen: [], src: 'to' }; }
+        else if (/^(tell|ask|order|remind)$/.test(b) && this.inf()) { this.i++; const v = blank(); this.verb(v, true); this.after(v, true); v.imp = true; v.soft = b === 'ask'; c.obl.push({ np, c: 'nen' }); c.obj = { box: v, quote: true, mods: [], gen: [], src: 'to' }; }
+        else if ((this.inf() && /^(want|allow|expect|need|like|teach|help|invite|let)$/.test(b))) { this.i++; const v = blank(); this.verb(v, true); this.after(v, true); v.subj = np; c.obj = { box: v, mods: [], gen: [], src: 'to' }; }
         else if (PERCEIVE.has(b) && 'BG'.includes(this.t)) { const v = blank(); this.verb(v, true); this.after(v, true); v.subj = np; c.obj = { box: v, mods: [], gen: [], src: 'that' }; }
         else if (DITRANS.has(b) && (('ODNQMP'.includes(this.t) && this.t !== '$') || ((this.t === 'S' || this.t === 'A') && (this.w === 'that' || this.w in WH)) || this.t === 'W')) {
           c.obl.push({ np, c: 'nen' });
           if ((this.t === 'S' || this.t === 'W') && this.w !== 'that') { c.obj = { box: this.embedded(), quote: true, mods: [], gen: [], src: 'what' }; } else if (this.t === 'S') { this.i++; c.obj = { box: this.clause(false), quote: true, mods: [], gen: [], src: 'that' }; } else { const o = this.np(false); if (isTime(o)) { c.obl.pop(); c.obj = np; c.obl.push({ np: o, c: 'pen' }); } else c.obj = o; }
+        } else if (/^(tell|ask|answer)$/.test(b) && (np.pro ? np.pro !== 'it' : /mau$/.test(np.lex?.stem ?? '')) && '$,CRAS'.includes(this.t)) { c.obl.push({ np, c: 'nen' });
         } else { c.obj = np; if (/^(turn|make|call|name|label|consider|paint)$/.test(b) && 'DN'.includes(this.t) && !this.clauseAhead()) { const o = this.np(false); c.obl.push({ np: o, c: isTime(o) ? 'pen' : 'rin' }); } }
       }
     } else if (c.passive) { if ('DNQM'.includes(this.t) && this.t !== '$' && !this.clauseAhead()) { const np = this.np(false); if (isTime(np)) c.obl.push({ np, c: 'pen' }); else c.obl.push({ np, c: 'rin' }); } }
@@ -561,10 +616,11 @@ class Parser {
     for (let g = 0; g < 80; g++) {
       const t = this.t;
       if (t === 'A') { this.adverb(c); continue; }
+      if (t === 'Q' && c.verb && this.w === 'more' && this.ww(1) === 'than') { const k = this.k[this.i++]; if (k.x.stem) c.adv.push({ stem: k.x.stem, w: k.x.base ?? k.w, more: true }); continue; }
       if (t === 'R') { this.pp(c); continue; }
       if (t === 'I' && this.w === 'please') { c.blink = true; this.i++; continue; }
       if (t === 'M' && isNaN(NaN) && 'N$,'.includes(this.at(1))) { const np = this.np(false); if (isTime(np)) { c.obl.push({ np, c: 'pen' }); continue; } c.loose.push(np); continue; }
-      if (t === 'T' && this.at(1) === 'B') { this.i++; const v = blank(); this.verb(v, true); this.after(v, true); if (c.q && c.subj?.pro === 'it' && !c.verb) { c.subj = { box: v, mods: [], gen: [], src: 'to' }; } else c.obl.push({ c: 'nen', clause: v }); continue; }
+      if (t === 'T' && this.at(1) === 'B') { this.i++; const v = blank(); this.verb(v, true); this.after(v, true); if (c.q && !c.q.too && c.subj?.pro === 'it' && !c.verb) { c.subj = { box: v, mods: [], gen: [], src: 'to' }; } else c.obl.push({ c: 'nen', clause: v }); continue; }
       if (t === 'S' && !(this.w === 'that')) { const w = this.w; this.i++; this.sub(c, w); continue; }
       if (t === 'S' && this.w === 'that' && c.q) { this.i++; const s = this.clause(false); if (c.subj?.pro === 'it') c.subj = { box: s, mods: [], gen: [], src: 'that' }; else c.obl.push({ c: 'ran', clause: s }); continue; }
       if ('ND'.includes(t) && (!this.clauseAhead() || TODAY.has(this.w))) { const at = this.i; const np = this.np(false); if (isTime(np)) { c.obl.push({ np, c: 'pen' }); continue; } this.i = at; break; }
@@ -601,6 +657,7 @@ class Parser {
       const e = kind.split(' ')[0]; if (/^(up|down|out|off|in|over|through|around|on|by)$/.test(w) && !(c.wh && !/^(up|down|out|off)$/.test(w)) && !this.gapped) c.adv.push({ stem: ({ up: 'ya', down: 'niya', out: 'ra', off: 'ra', in: 'yu', over: 'ya', through: 're', around: 'peme', on: 'rero', by: 'yopo' } as Record<string, string>)[w], w }); void e; return;
     }
     if (this.t === 'R') { this.pp(c); return; }
+    if (w === 'up' || w === 'down') { c.adv.push({ stem: w === 'up' ? 'ya' : 'niya', w }); c.obl.push({ np: this.np(false), c: 'ren' }); return; }
     const np = this.np(false);
     const time = isTime(np) && /^(in|on|at|for|over|by|within|during|of)$/.test(w);
     if (c.passive && w === 'by' && !time && !np.lex?.stem?.endsWith('ma')) { c.obl.push({ np, c: 'by' }); return; }
@@ -610,6 +667,9 @@ class Parser {
   private adverb(c: Clause) {
     const k = this.k[this.i], w = k.w; this.i++;
     if (w === 'accidentally') { c.accident = true; return; }
+    if (w === 'neither') { c.neg = !c.neg; return; }
+    if (w === 'indoors' || w === 'outdoors') { const go = MOTION.has(c.verb?.w ?? ''), box = w === 'indoors'; c.obl.push({ np: { lex: { stem: box ? 'yu' : 'ra', w: box ? 'box' : 'outside' }, mods: [], gen: [], src: w }, c: box ? (go ? 'yun ron' : 'yun') : go ? 'ron' : 'pon' }); return; }
+    if (w === 'home' && c.verb && MOTION.has(c.verb.w)) { c.obl.push({ np: { lex: { stem: 'nepo', w }, mods: [], gen: [], src: w }, c: 'ron' }); return; }
     if (w in EVADV) { c.ev = EVADV[w] as 'i'; return; }
     if (w in ENDADV) { if (w === 'just' && this.k[this.i - 2]?.x.base === 'have') return; if (w === 'just' && 'NMDR'.includes(this.t)) { c.adv.push({ stem: 'mi', w: 'only' }); return; } c.ends.push(ENDADV[w]); return; }
     if (w in HEREADV) { if (w === 'so' && this.i > 1 && this.t !== 'P' && this.t !== 'D') return; if (w === 'then' && this.k[this.i - 2]?.t === 'C') return; c.obl.push({ c: '', word: HEREADV[w] }); return; }
@@ -670,6 +730,11 @@ class Parser {
       if ((k.t === 'E' || k.t === 'G') && !np.lex) { this.i++; const s = k.x.stem; np.lex = s ? { stem: s, w: k.x.base ?? k.w } : this.lex(k); np.src = k.raw; any = true; break; }
       if (k.t === 'N') {
         this.i++; any = true;
+        const nth = np.num ?? (np.mods[np.mods.length - 1]?.kind === 'num' ? np.mods[np.mods.length - 1].num : undefined);
+        if (!np.lex && k.x.ord && k.x.stem === 'moripe' && nth && nth < 32 && Number.isInteger(nth)) { // 5 December 1999: year, month, day, from the big thing to the small one
+          if (this.t === 'M' && (this.k[this.i].x.num ?? 0) > 31) np.gen.push({ np: { num: this.k[this.i].x.num, mods: [], gen: [], src: this.k[this.i++].raw, time: true }, c: '' });
+          np.gen.push({ np: { lex: { stem: 'moripe', w: 'month' }, mods: [{ kind: 'num', num: k.x.num }], gen: [], src: k.raw }, c: '' }); np.num = undefined; np.mods = [{ kind: 'num', num: nth }]; np.lex = { stem: 'ripe', w: 'day' }; np.src = k.raw; break;
+        }
         if (np.lex) np.mods.push(np.lex.loan ? { kind: 'name', lex: np.lex } : (np as NP & { onum?: number }).onum ? { kind: 'num', num: (np as NP & { onum?: number }).onum } : { kind: 'n', lex: np.lex });
         if (k.w in POSS) { np.pro = undefined; np.poss = { pro: POSS[k.w], mods: [], gen: [], src: k.raw }; np.src = k.raw; break; }
         if (k.x.loan && np.lex?.loan) { const m = np.mods.pop()!; np.lex = { loan: m.lex!.loan + ' ' + k.x.loan, w: m.lex!.w + ' ' + k.raw }; }
@@ -685,6 +750,7 @@ class Parser {
     }
     if (!any && !np.lex && this.k[this.i] === k0) { if (k0) { this.i++; if (k0.x.stem || k0.x.loan) np.lex = this.lex(k0); np.src = k0.raw; } return np; }
     if (np.num !== undefined && np.lex && np.num >= 1 && np.num <= 3 && Number.isInteger(np.num)) { np.count = np.num; np.num = undefined; }
+    if (!np.plural && isTime(np)) { const all = np.mods.findIndex((m) => m.lex?.w === 'all'); if (all >= 0 && this.k[this.i - 2]?.w === 'all') { np.mods.splice(all, 1); np.through = true; } }
     this.post(np, wide);
     return this.more(np, wide);
   }
@@ -696,10 +762,11 @@ class Parser {
         const w = this.w; this.i++; const x = this.np(false); np.gen.push({ np: x, c: w === 'madeof' ? 'man' : isTime(x) && /^(in|on|at|for|of)$/.test(w) ? 'pen' : CASES[w] ?? 'pon' }); continue;
       }
       if (np.lex && this.t === 'P' && this.w === 'that' && 'VXA'.includes(this.at(1)) && !this.told) { this.i++; np.rel = { clause: this.rel() }; continue; }
+      if (np.lex && this.w === 'whose') { this.i++; const v = blank(); v.subj = this.np(false); if ('VXBZA'.includes(this.t)) { while (this.is('A')) this.adverb(v); this.verb(v, false); this.after(v, true); } np.rel = { clause: v }; continue; }
       if ((this.t === 'W' || (this.t === 'S' && this.w === 'that' && !this.told && !!np.lex)) && (/^(who|which|that|whom|where|when)$/.test(this.w)) && !(np.pro && np.pro.length < 5)) { const w = this.w; this.i++; np.rel = { clause: this.rel() }; if (/^whe/.test(w)) np.rel.clause.gap = undefined; continue; }
       if (this.t === ',' && this.at(1) === 'W' && /^(who|which|where)$/.test(this.ww(1))) { const w = this.ww(1); this.i += 2; np.rel = { clause: this.rel() }; if (/^whe/.test(w)) np.rel.clause.gap = undefined; if (this.t === ',') this.i++; continue; }
       if (np.lex && !this.front && this.t === 'P' && this.k[this.i].w !== 'there' && 'VX'.includes(this.at(1)) && !isTime(np)) { const g1 = this.gapped; this.gapped = true; np.rel = { clause: this.clause(false, undefined, 'any') }; this.gapped = g1; continue; }
-      if (np.lex && 'EG'.includes(this.t) && 'RAT$,DN'.includes(this.at(1)) && (wide || this.t === 'E' || this.at(1) !== 'R') && !np.rel) { const v = blank(); const g0 = this.t; this.verb(v, true); if (g0 === 'E') { v.passive = true; } this.after(v, true); if (g0 === 'E' && !v.ends.length) v.ends = ['yor']; np.rel = { clause: v }; continue; }
+      if (np.lex && !this.aux && 'EG'.includes(this.t) && 'RAT$,DN'.includes(this.at(1)) && (wide || this.t === 'E' || this.at(1) !== 'R') && !np.rel) { const v = blank(); const g0 = this.t; this.verb(v, true); if (g0 === 'E') { v.passive = true; } this.after(v, true); if (g0 === 'E' && !v.ends.length) v.ends = ['yor']; np.rel = { clause: v }; continue; }
       break;
     }
   }
@@ -722,7 +789,7 @@ class Parser {
         if (!ok) break;
       }
       const at = this.i; const or = this.ww(j - 1) === 'or'; this.i += j;
-      if (this.clauseAhead() && !(wide && !/^(P)$/.test(this.t))) { this.i = at; break; }
+      if (this.clauseAhead() && !(wide && (and || !this.is('P')))) { this.i = at; break; }
       const n = this.np1(wide); (np.and ??= []).push({ np: n, or });
     }
     return np;
@@ -732,6 +799,8 @@ class Parser {
 
   private settle(c: Clause, before?: Clause) {
     if (c.ends.includes('just')) { const past = c.ends.some((e) => e === 'mor' || e === 'yor'); c.ends = c.ends.filter((e) => e !== 'just' && !(past && (e === 'mor' || e === 'yor'))); c.ends.push(past ? 'yor' : 'pir'); }
+    const at = c.obl.findIndex((o) => o.np?.pro === 'self'); // looked at itself; for himself
+    if (at >= 0) { if (c.obl[at].c === 'pon') { c.obl.splice(at, 1); c.ends.unshift('mir'); } else if (c.subj?.pro !== 'mi') Object.assign(c.obl[at].np!, { pro: undefined, lex: { stem: 'rami', w: 'self' }, mods: [{ kind: 'q', lex: { stem: 'mi', w: 'own' } }] }); }
     if (c.obj?.pro === 'self') { c.obj = undefined; c.ends.unshift('mir'); }
     if (c.obj?.pro === 'each') { c.obj = undefined; c.ends.unshift('wer'); }
     if (c.subj?.pro === 'it' && c.verb && WEATHER.has(c.verb.w) && !c.obj) c.subj = undefined;
