@@ -20,7 +20,6 @@ export const dict: Record<string, Record<Lang, string>> = {
   'nav.photography': { en: 'Photography', zh: '摄影' },
   'nav.contact': { en: 'Contact', zh: '联系' },
   'nav.cta': { en: "Let's talk", zh: '聊聊' },
-  'nav.cv': { en: 'CV', zh: '简历' },
   'nav.places': { en: 'Places', zh: '足迹' },
   'nav.films': { en: 'Films', zh: '影像' },
 
@@ -129,24 +128,6 @@ export const dict: Record<string, Record<Lang, string>> = {
   'statement.6': { en: 'and take pictures on the way.', zh: '顺手也拍点照片。' },
   'hero.cta.primary': { en: 'See what I do', zh: '看看我在做什么' },
   'hero.cta.secondary': { en: 'Photography', zh: '摄影' },
-  'hero.cta.cv': { en: 'Download CV (PDF)', zh: '下载简历 (PDF)' },
-  'hero.docs.eyebrow': {
-    en: 'CV and transcript: always the latest',
-    zh: '简历与成绩单：始终是最新版本'
-  },
-  'hero.docs.cv.label': { en: 'Curriculum Vitae', zh: '简历 (CV)' },
-  'hero.docs.cv.title': { en: 'View latest CV', zh: '查看最新简历' },
-  'hero.docs.cv.meta': {
-    en: 'PDF · Updated Sep 2026',
-    zh: 'PDF · 2026 年 9 月更新'
-  },
-  'hero.docs.transcript.label': { en: 'Academic Transcript', zh: '成绩单' },
-  'hero.docs.transcript.title': { en: 'View latest transcript', zh: '查看最新成绩单' },
-  'hero.docs.transcript.meta': { en: 'PDF · WUR record · May 2026', zh: 'PDF · 瓦大成绩 · 2026 年 5 月' },
-  'hero.docs.cadence': {
-    en: 'Both files are kept current. These links always open the latest version.',
-    zh: '两份文件都会持续更新，这里的链接永远指向最新版本。'
-  },
   'hero.scroll': { en: 'Scroll', zh: '下滑' },
   'stat.countries': {
     en: 'Countries studied in',
@@ -300,15 +281,10 @@ export const dict: Record<string, Record<Lang, string>> = {
   'contact.channel.hint.bilibili': { en: 'The films, in full quality.', zh: '片子的高清完整版。' },
   'contact.channel.personal': { en: 'Personal', zh: '个人邮箱' },
   'contact.channel.linkedin': { en: 'LinkedIn', zh: 'LinkedIn' },
-  'contact.channel.cv': { en: 'CV (PDF)', zh: '简历 (PDF)' },
   'contact.channel.transcript': { en: 'Transcript (PDF)', zh: '成绩单 (PDF)' },
   'contact.channel.hint.personal': { en: 'Collaborations, photo licensing, or just to say hi. Click to copy.', zh: '合作、用图，或者打个招呼。点一下就复制。' },
   'contact.copied': { en: 'Copied', zh: '已复制' },
-  'contact.channel.hint.linkedin': { en: 'The full CV, in LinkedIn form.', zh: '更完整的履历。' },
-  'contact.channel.hint.cv': {
-    en: 'Latest version, September 2026. Education, research, awards.',
-    zh: '2026 年 9 月更新的。教育、科研、奖项都在里面。'
-  },
+  'contact.channel.hint.linkedin': { en: 'Where I have studied and worked.', zh: '读过的书、做过的事都在上面。' },
   'contact.channel.hint.transcript': { en: 'Grades from Wageningen, updated as they come in.', zh: '瓦大的成绩，出一门更新一门。' },
   'contact.based': { en: 'Based in', zh: '在' },
   'contact.current': {

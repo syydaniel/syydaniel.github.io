@@ -294,5 +294,5 @@ scripts/
 ├── build-photo-manifest.mjs   # EXIF -> photos.generated.json + copies to public/photos
 ├── build-og-image.mjs         # branded social share card
 └── notify-bluesky.mjs         # new-post announcer (Journal is unpublished)
-public/             # favicon, og-image.jpg, robots.txt, copied photos, CV/transcript PDFs
+public/             # favicon, og-image.jpg, robots.txt, copied photos, transcript PDF
 ```
