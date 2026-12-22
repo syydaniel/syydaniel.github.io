@@ -10,12 +10,12 @@ const [latest, ...rest] = films;
 const years = [...new Set(rest.map((f) => f.date.slice(0, 4)))].map((y) => ({ y, list: rest.filter((f) => f.date.startsWith(y)) }));
 const kinds: [Kind, Loc][] = [['animation', { en: 'Animation', zh: '动画' }], ['talk', { en: 'Explainers', zh: '讲解' }], ['howto', { en: 'How it’s made', zh: '教程和幕后' }], ['trip', { en: 'Travel', zh: '旅行' }]];
 const tools: [string, string, Loc][] = [
-  ['kaikou', '开口', { en: 'Voice-overs in your own cloned voice: recording, cloning, picking the best takes, cleaning up.', zh: '用克隆的自己的声音配旁白，从录音、克隆到挑句子、做后期。' }],
-  ['kazi', '卡字', { en: 'Explainer animation where things move on the word being spoken.', zh: '做讲解动画，念到哪个字，画面就动哪里。' }],
-  ['juzu', '剧组', { en: 'A whole crew for a ten to twenty minute video, from the script to the final render.', zh: '做一条十几二十分钟的视频，从写稿一直到出片。' }],
-  ['zhenshi-kaiguan', '真实感开关', { en: 'Realistic 3D from plain code, switched on one level at a time.', zh: '纯代码渲染写实画面，分七级，一级一级打开看。' }],
-  ['renwei', '人味', { en: 'Finds the AI phrasing in a Chinese script and takes it out.', zh: '把口播稿里的 AI 腔挑出来改掉。' }],
-  ['dilixian-zuoqu', '地理线作曲', { en: 'Writes music from the real heights along a line of latitude.', zh: '拿一条纬线上的真实海拔写曲子。' }]
+  ['kaikou', '开口', { en: 'Voice-overs in a clone of your own voice.', zh: '用自己的克隆声音配旁白。' }],
+  ['kazi', '卡字', { en: 'Explainer animation that moves on the word being spoken.', zh: '旁白念到哪个字，动画就动到哪。' }],
+  ['juzu', '剧组', { en: 'Ten to twenty minute videos for Bilibili, from the script to the final render.', zh: '做 B 站十几分钟的长视频，从写稿到出片。' }],
+  ['zhenshi-kaiguan', '真实感开关', { en: 'Realistic 3D from plain code, in seven levels you switch on one by one.', zh: '用代码渲染写实的 3D 画面，分七级，可以一级一级打开看。' }],
+  ['renwei', '人味', { en: 'Takes the AI phrasing out of Chinese voice-over scripts.', zh: '把口播稿里的 AI 腔改掉。' }],
+  ['dilixian-zuoqu', '地理线作曲', { en: 'Writes music from the heights along a line of latitude.', zh: '把一条纬线上的海拔写成曲子。' }]
 ];
 ---
 
