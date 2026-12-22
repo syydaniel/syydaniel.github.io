@@ -5,12 +5,13 @@ interface Props { lang: Lang; path: string }
 const { lang, path } = Astro.props;
 const t = pick(lang);
 // The sub-pages belong to a page in the menu.
+const other = path === '/404/' ? '/' : path; // a missing page is missing in every language
 const section = path === '/gallery/' ? '/photography/' : path === '/nya-translator/' ? '/about/' : path;
 const here = (p: string) => section === p;
 const languages = [
-  { code: 'en', label: 'EN', name: 'English', href: path },
-  { code: 'zh', label: '中', name: '中文', href: `/zh${path}` },
-  { code: 'cat', label: '喵', name: t('Nya, the cat language', '猫语'), href: path }
+  { code: 'en', label: 'EN', name: 'English', href: other },
+  { code: 'zh', label: '中', name: '中文', href: `/zh${other}` },
+  { code: 'cat', label: '喵', name: t('Nya, the cat language', '猫语'), href: other }
 ];
 ---
 

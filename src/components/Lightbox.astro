@@ -1,0 +1,140 @@
+---
+// A photograph, large. The thumbnail grows into it; ← → and swiping move along,
+// Esc or the back button returns. Every photograph has its own address: #<id>.
+import { placeOf, type Shot } from '../data/trips';
+import { day, pick, type Lang } from '../lib/site';
+interface Props { lang: Lang; photos: Shot[] }
+const { lang, photos } = Astro.props;
+const t = pick(lang);
+const data = photos.map((p) => ({
+  id: p.id, src: p.src, mid: p.mid, w: p.width, h: p.height, tone: p.tone, alt: p.alt[lang],
+  where: [placeOf(p, lang), p.takenAt && day(lang, p.takenAt)].filter(Boolean).join(lang === 'zh' ? '，' : ', '),
+  how: [p.camera?.replace(' · ', ', '), p.exposure?.replaceAll(' · ', ', ')].filter(Boolean).join(', ')
+}));
+---
+
+<dialog id="light" class="light" aria-label={t('Photograph', '照片')}>
+  <figure>
+    <div class="room"><img data-img alt="" /></div>
+    <figcaption>
+      <div class="words">
+        <p class="serif" data-alt></p>
+        <p class="fine"><span data-where></span><span data-how></span></p>
+      </div>
+      <div class="move">
+        <span class="fine num" data-count></span>
+        <button type="button" class="round" data-prev aria-label={t('Previous photograph', '上一张')}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg></button>
+        <button type="button" class="round" data-next aria-label={t('Next photograph', '下一张')}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button>
+        <button type="button" class="round" data-close aria-label={t('Close', '关闭')}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button>
+      </div>
+    </figcaption>
+  </figure>
+  <p class="sr" role="status" data-say></p>
+</dialog>
+<script type="application/json" id="light-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+
+<style>
+  .light { width: 100vw; height: 100dvh; background: #0e1111; color: #d9d5cb; overflow: hidden; }
+  .light::backdrop { background: #0e1111; }
+  figure { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .room { display: grid; place-items: center; min-height: 0; padding: clamp(.6rem, 2.4vh, 1.8rem) clamp(0rem, 2.4vw, 2.4rem) 0; container-type: size; touch-action: pan-y pinch-zoom; }
+  .room img { width: min(100cqw, 100cqh * var(--r), 1600px); height: auto; aspect-ratio: var(--r); background: var(--tone) center / cover no-repeat; border-radius: 2px; }
+  figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: .9rem clamp(1rem, 2.4vw, 2.4rem) max(1rem, env(safe-area-inset-bottom)); }
+  .words { min-width: 0; }
+  .words .serif { color: #f3efe6; font-size: 1.16rem; line-height: 1.35; text-wrap: pretty; }
+  .fine { font-size: .875rem; line-height: 1.5; color: #a5a89f; margin-top: .2rem; }
+  .fine span + span:not(:empty)::before { content: ''; display: inline-block; width: 1.1rem; }
+  .move { display: flex; align-items: center; gap: .15rem; flex-shrink: 0; }
+  .move .fine { margin: 0 .7rem 0 0; }
+  @media (max-width: 719px) {
+    figcaption { flex-direction: column; align-items: stretch; }
+    .words { min-height: 5.4rem; }
+    .fine span { display: block; }
+    .fine span + span::before { display: none !important; }
+    .move { justify-content: space-between; }
+  }
+</style>
+
+<script>
+  interface P { id: string; src: string; mid: string; w: number; h: number; tone: string; alt: string; where: string; how: string }
+  const list: P[] = JSON.parse(document.getElementById('light-data')!.textContent!);
+  const box = document.getElementById('light') as HTMLDialogElement;
+  const $ = <T extends HTMLElement>(k: string) => box.querySelector<T>(`[data-${k}]`)!;
+  const root = document.documentElement, img = $<HTMLImageElement>('img');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const at = (id: string) => list.findIndex((p) => p.id === id);
+  const thumb = (i: number) => document.querySelector<HTMLElement>(`[data-shot="${list[i].id}"]`);
+  let now = -1, pushed = false;
+
+  function fill(i: number) {
+    now = (i + list.length) % list.length;
+    const p = list[now];
+    img.style.setProperty('--r', String(p.w / p.h));
+    img.style.setProperty('--tone', p.tone);
+    // The smaller picture is already here from the page; the large one goes on top when it arrives.
+    img.style.backgroundImage = `url("${p.mid}")`;
+    img.width = p.w; img.height = p.h; img.alt = p.alt;
+    img.src = innerWidth * Math.min(2, devicePixelRatio) > 1000 ? p.src : p.mid;
+    $('alt').textContent = p.alt; $('where').textContent = p.where; $('how').textContent = p.how;
+    $('count').textContent = `${now + 1} / ${list.length}`;
+    for (const d of [1, -1]) new Image().src = list[(now + d + list.length) % list.length].src;
+  }
+  // The one picture both states share carries the name `photo` from one place to the other.
+  function morph(from: HTMLElement | null, to: () => HTMLElement | null, change: () => void) {
+    if (!from || still.matches || !document.startViewTransition) return change();
+    root.dataset.transition = 'same';
+    from.style.setProperty('view-transition-name', 'photo');
+    let end: HTMLElement | null = null;
+    const vt = document.startViewTransition(() => {
+      from.style.removeProperty('view-transition-name');
+      change();
+      end = to(); end?.style.setProperty('view-transition-name', 'photo');
+    });
+    vt.finished.finally(() => { end?.style.removeProperty('view-transition-name'); delete root.dataset.transition; });
+  }
+  function open(i: number, morphing = true) {
+    if (box.open) { fill(i); return; }
+    morph(morphing ? thumb(i)?.querySelector('img') ?? null : null, () => img, () => { fill(i); box.showModal(); document.body.classList.add('locked'); });
+  }
+  function shut() {
+    if (!box.open) return;
+    const t = thumb(now);
+    if (t?.hidden) document.dispatchEvent(new CustomEvent('unfold', { detail: t }));
+    const r = t?.getBoundingClientRect();
+    if (r && (r.bottom < 80 || r.top > innerHeight - 80)) t!.scrollIntoView({ block: 'center', behavior: 'instant' });
+    morph(img, () => t?.querySelector('img') ?? null, () => { box.close(); document.body.classList.remove('locked'); });
+    t?.focus({ preventScroll: true });
+  }
+  const leave = () => { if (pushed) history.back(); else { history.replaceState(null, '', location.pathname + location.search); shut(); } };
+  const step = (d: number) => {
+    fill(now + d);
+    history.replaceState(null, '', `#${list[now].id}`);
+    $('say').textContent = list[now].alt;
+    if (!still.matches) img.animate([{ opacity: 0.2, transform: `translateX(${d * 18}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+  };
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-shot]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const i = at(a.dataset.shot!);
+    if (i < 0) return;
+    e.preventDefault();
+    history.pushState(null, '', `#${list[i].id}`); pushed = true;
+    open(i);
+  });
+  addEventListener('popstate', () => { const i = at(location.hash.slice(1)); if (i >= 0) open(i); else { pushed = false; shut(); } });
+  $('prev').addEventListener('click', () => step(-1));
+  $('next').addEventListener('click', () => step(1));
+  $('close').addEventListener('click', leave);
+  box.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+  box.querySelector('.room')!.addEventListener('click', (e) => { if (e.target !== img) leave(); });
+  let x0 = 0, y0 = 0, one = false;
+  img.parentElement!.addEventListener('touchstart', (e) => { one = e.touches.length === 1 && (visualViewport?.scale ?? 1) < 1.05; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  img.parentElement!.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (one && !e.touches.length && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  const first = at(location.hash.slice(1));
+  if (first >= 0) open(first, false);
+</script>

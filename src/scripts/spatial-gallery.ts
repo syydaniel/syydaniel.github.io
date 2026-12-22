@@ -1,7 +1,7 @@
-import type { Photo } from '../data/photos';
+import type { Photo } from '../data/photos-loader';
 import type { createPhotoDeveloper } from './gallery-particles';
 
-type GalleryPhoto = Photo & {captionZh?: string};
+type GalleryPhoto = Photo & { captionZh?: string; placeZh?: string };
 type Developer = ReturnType<typeof createPhotoDeveloper>;
 
 export function mountSpatialGallery() {
@@ -43,8 +43,8 @@ export function mountSpatialGallery() {
   const wrap = (index: number) => ((index % photos.length) + photos.length) % photos.length;
   const chinese = () => document.documentElement.dataset.lang === 'zh';
   const caption = (photo: GalleryPhoto) => chinese() ? photo.captionZh || photo.caption || photo.location.name : photo.caption || photo.location.name;
-  const photoDate = (photo: GalleryPhoto) => new Intl.DateTimeFormat(chinese() ? 'zh-CN' : 'en-GB', {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(photo.takenAt));
-  const translated = (key: string, fallback: string) => (window as unknown as {__t?: (key: string) => string}).__t?.(key) || fallback;
+  const where = (photo: GalleryPhoto) => chinese() ? photo.placeZh : `${photo.location.name}, ${photo.location.country}`;
+  const photoDate = (photo: GalleryPhoto) => new Intl.DateTimeFormat(chinese() ? 'zh-CN' : 'en-GB', {year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'}).format(new Date(photo.takenAt));
 
   function upgradeSelectedPhoto() {
     const index = selected;
@@ -62,19 +62,19 @@ export function mountSpatialGallery() {
   function updateLabels() {
     const photo = photos[selected];
     element('gallery-current-caption').textContent = caption(photo);
-    element('gallery-current-place').textContent = `${photo.location.name} · ${photo.location.country}`;
-    element('gallery-current-number').textContent = String(selected + 1).padStart(2, '0');
-    cards.forEach((card, i) => card.setAttribute('aria-label', `${translated('gallery.open', 'View photograph')}: ${caption(photos[i])}`));
-    element('gallery-announcement').textContent = `${selected + 1} / ${photos.length} · ${caption(photo)}`;
+    element('gallery-current-place').textContent = where(photo);
+    element('gallery-current-number').textContent = String(selected + 1);
+    cards.forEach((card, i) => card.setAttribute('aria-label', caption(photos[i])));
+    element('gallery-announcement').textContent = caption(photo);
     if (viewer!.open) updateFullLabels();
   }
   function updateFullLabels() {
     const photo = photos[selected];
     element('gallery-full-caption').textContent = caption(photo);
-    element('gallery-full-place').textContent = `${photo.location.name} · ${photo.location.country} · ${photoDate(photo)}`;
-    element('gallery-full-camera').textContent = photo.camera || '';
-    element('gallery-full-exposure').textContent = photo.exposure || '';
-    element('gallery-full-number').textContent = `${String(selected + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
+    element('gallery-full-place').textContent = [where(photo), photo.takenAt && photoDate(photo)].filter(Boolean).join(chinese() ? '，' : ', ');
+    element('gallery-full-camera').textContent = photo.camera?.replace(' · ', ', ') || '';
+    element('gallery-full-exposure').textContent = photo.exposure?.replaceAll(' · ', ', ') || '';
+    element('gallery-full-number').textContent = `${selected + 1} / ${photos.length}`;
     fullImage.alt = caption(photo);
   }
   function paintPose(position = selected) {
@@ -84,10 +84,10 @@ export function mountSpatialGallery() {
       const angle = offset * .62;
       const x = Math.sin(angle) * radius;
       const z = (Math.cos(angle) - 1) * radius;
-      const near = Math.abs(offset) < 2.8;
+      const near = Math.abs(offset) < 1.8;
       card.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px) rotateY(${-angle * 180 / Math.PI}deg)`;
-      card.style.opacity = near ? String(Math.max(.15, 1 - Math.abs(offset) * .3)) : '0';
-      card.style.filter = `brightness(${Math.max(.42, 1 - Math.abs(offset) * .25)})`;
+      card.style.opacity = String(Math.max(0, Math.min(1, 2.2 - Math.abs(offset) * 1.2)));
+      card.style.filter = `brightness(${Math.max(.5, 1 - Math.abs(offset) * .18)})`;
       card.style.pointerEvents = near ? 'auto' : 'none';
       const active = i === selected;
       card.toggleAttribute('data-selected', active);
@@ -256,8 +256,8 @@ export function mountSpatialGallery() {
 
   document.addEventListener('keydown', event => {
     if ((!visible && !viewer.open) || event.metaKey || event.ctrlKey || event.altKey || viewer.hasAttribute('data-closing')) return;
-    if (document.querySelector('dialog[open]:not(#gallery-viewer), #arcade-modal[aria-hidden="false"]')) return;
-    if (event.target instanceof HTMLElement && (/INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.closest('#site-nav'))) return;
+    if (document.querySelector('dialog[open]:not(#gallery-viewer)')) return;
+    if (event.target instanceof HTMLElement && (/INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.closest('.head'))) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       goTo(selected + (event.key === 'ArrowLeft' ? -1 : 1), true);
@@ -352,10 +352,6 @@ export function mountSpatialGallery() {
   still.addEventListener('change', () => {
     cancelDevelopment();
     if (still.matches) { developer?.dispose(); developer = null; }
-  });
-  addEventListener('lang:change', () => {
-    updateLabels();
-    if (viewer.open) requestAnimationFrame(() => positionFullImage());
   });
   addEventListener('pagehide', () => {
     cancelDevelopment();

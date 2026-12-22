@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import { degrees } from '../../data/research';
+import { profile } from '../../data/profile';
+import { shot } from '../../data/trips';
+import { langPaths, pick, to, type Lang } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const me = shot('faroe-islands-yellow-coat');
+---
+
+<Base
+  lang={lang} path="/about/"
+  title={t('About · Yiyang Shen', '关于我 · 沈亦旸')}
+  description={t('Who I am, where I studied, what I take pictures with, and how to reach me.', '我是谁，在哪儿读的书，用什么拍照，怎么找到我。')}
+>
+  <section class="wrap top who">
+    <div>
+      <h1>{t('About', '关于我')}</h1>
+      <div class="prose">
+        <p class="lead">{t('I’m Yiyang, or Daniel. I studied forestry in Hangzhou, then urban forestry in Vancouver, and then went to Wageningen, where I ended up working on rivers. I finished my master’s there in May 2026 and I’m about to start a PhD.',
+          '我叫沈亦旸，英文名 Daniel。先在杭州读林学，后来去温哥华读城市林业，再到荷兰瓦赫宁根，开始研究河流，2026 年 5 月硕士毕业。接下来读博，快开始了。')}</p>
+        <p>{t('Between the thesis and the PhD I spent most of the summer travelling, with a long lens. That is why there are so many birds on this site.',
+          '写完论文到读博中间这个夏天，大部分时间背着长焦在外面跑，所以网站上鸟特别多。')}</p>
+        <p>{t('The rest of the time I make videos. They started as travel films, and now I mostly write code that draws them.',
+          '其余时间做视频。最早拍旅行，现在更多是写代码，让代码去画。')}</p>
+      </div>
+    </div>
+    <a class="me" href={to(lang, `/photography/#${me.id}`)} style={`background:${me.tone}`}>
+      <img src={me.src} srcset={`${me.mid} ${Math.round(960 * Math.min(1, me.width / me.height))}w, ${me.src} ${me.width}w`} sizes="(min-width: 900px) 36rem, 92vw" alt={t('Me in a yellow coat, seen from behind, in the Faroe Islands', '法罗群岛，穿黄外套的我，背影')} width={me.width} height={me.height} fetchpriority="high" />
+    </a>
+  </section>
+
+  <section class="wrap two sec">
+    <h2>{t('Where I studied', '读过的书')}</h2>
+    <dl>
+      {degrees.map((d) => <div><dt><span class="meta">{d.when.replace('–', t('–', ' 到 '))}</span></dt><dd><h3>{d.name[lang]}</h3><p>{d.school[lang]}</p></dd></div>)}
+    </dl>
+  </section>
+
+  <section class="wrap two">
+    <h2>{t('What I shoot with', '用什么拍')}</h2>
+    <div class="prose">
+      <p>{t('A Nikon Z f, usually with a 180-600 mm on it for animals. A Coolpix P1000 when they are even further away. A DJI Pocket 3 and a Mini 3 Pro drone. The nebulae come from a Seestar S30 Pro, which is a small telescope that follows the sky by itself.',
+        '主力是尼康 Z f，拍动物挂 180-600 的长焦，再远就用 P1000。另外有大疆的 Pocket 3 和 Mini 3 Pro。星云是用 Seestar S30 Pro 拍的，一台会自己跟着星星转的小望远镜。')}</p>
+    </div>
+  </section>
+
+  <section class="wrap two sec" id="contact">
+    <h2>{t('Reaching me', '找我')}</h2>
+    <div class="prose">
+      <p class="serif mail"><a class="link" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+      <p>{t('Write about research, about using a photograph, or about nothing in particular.', '聊研究、想用照片，或者就是打个招呼，都行。')}</p>
+      <p class="outs"><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a><a href={profile.bilibili}>{t('Bilibili', '哔哩哔哩')}</a></p>
+    </div>
+  </section>
+
+  <section class="wrap two">
+    <h2>{t('Also on this site', '网站上还有')}</h2>
+    <ul class="extras">
+      <li><h3><a class="link" href={to(lang, '/nya-translator/')}>{t('Nya, a cat language', '猫语')}</a></h3><p>{t('It has its own words and its own grammar, and every word is written as a cat. The 喵 at the top of the page turns the whole site into it.', '有自己的词和语法，一个词写成一只猫。点顶上的「喵」，整个网站都会变成猫。')}</p></li>
+      <li><h3><a class="link" href={to(lang, '/gallery/')}>{t('A 3D room', '3D 照片屋')}</a></h3><p>{t('Twelve photographs I would print.', '挂着十二张想打印出来的照片。')}</p></li>
+      <li><h3><button type="button" class="link" data-arcade>{t('Two small games', '两个小游戏')}</button></h3><p>{t('Snake, where you are a drop of water eating microplastics, and 2048.', '贪吃蛇和 2048。贪吃蛇里你是一滴水，吃的是微塑料。')}</p></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .who { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 2.4rem clamp(2rem, 6vw, 6rem); align-items: center; }
+  .who .prose { margin-top: 1.6rem; }
+  .who .lead { margin-top: 0; }
+  .me { display: block; border-radius: 3px; overflow: hidden; }
+  .me img { width: 100%; height: auto; }
+  .two { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.4rem clamp(2rem, 6vw, 6rem); }
+  .two[id] { scroll-margin-top: 3rem; }
+  dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .2rem 1.5rem; padding-block: 1.1rem; border-top: 1px solid var(--line); }
+  dl > div:first-child { border-top: 0; padding-top: .2rem; }
+  dd p { color: var(--ink-3); font-size: 1rem; margin-top: .2rem; }
+  .mail { font-size: clamp(1.35rem, 2.3vw, 1.8rem); overflow-wrap: anywhere; }
+  .outs { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; }
+  .extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.6rem var(--gap); }
+  .extras p { margin-top: .35rem; font-size: 1rem; color: var(--ink-3); }
+  .extras button { font: inherit; letter-spacing: inherit; }
+  @media (max-width: 899px) { .who, .two { grid-template-columns: 1fr; } }
+  @media (max-width: 559px) { dl > div { grid-template-columns: 1fr; } }
+</style>

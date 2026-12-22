@@ -43,6 +43,8 @@ const ld = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Here and not in site.css: the browser asks for it before the stylesheet has arrived. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     {!lost && !zh && (
       <script is:inline>
         // Readers who chose Chinese, or whose browser is in Chinese and who chose nothing, get /zh.
@@ -89,6 +91,7 @@ const ld = [
     {!zh && <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/fraunces-normal-100-900-latin.woff2" />}
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/instrument-sans-normal-400-700-latin.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/noto-serif-sc-display-normal-200-900.woff2" />
+    {zh && <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/noto-serif-sc-site-600.woff2" />}
     {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
     <slot name="head" />
   </head>

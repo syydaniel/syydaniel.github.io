@@ -33,19 +33,17 @@ Next to `wageningen-canal.jpg`, create `wageningen-canal.meta.json`:
 All fields are optional except `location.coords` (if the photo has no GPS EXIF).
 **Coords are `[longitude, latitude]`** — MapLibre order, not Google Maps order.
 
-## Rebuild the manifest
+`takenAt` is in UTC; the site shows the date in the time zone of the country. Leave it out when you are not
+sure of the day.
 
-After adding photos:
+## Rebuild
+
+`npm run build` does this by itself. To do only this part:
 
 ```bash
 npm run photos:manifest
 ```
 
-This generates `src/data/photos.generated.json` and copies everything into `/public/photos/`.
-`npm run build` does it automatically.
-
-## Large galleries
-
-If you have hundreds of photos, consider adding `sharp` to generate 400×267 thumbnails
-into `/public/photos-thumb/`. The current script points `thumb` to the original — fine
-for up to a few dozen photos.
+It writes three WebP sizes of every photograph into `public/photos/` (420, 960 and 1600 px) and the list into
+`src/data/photos.generated.json`. The WebP files carry no metadata. The files in this folder do, and this
+repository is public, so take GPS positions and serial numbers out before committing.

@@ -205,7 +205,7 @@ export async function mountTerrain(canvas: HTMLCanvasElement, places: TerrainPla
         break;
       }
     }
-    if (best) tag = tag ? [tag[0] + (best[0] - tag[0]) * 0.12, tag[1] + (best[1] - tag[1]) * 0.12] : best;
+    if (best) tag = tag && !still.matches ? [tag[0] + (best[0] - tag[0]) * 0.12, tag[1] + (best[1] - tag[1]) * 0.12] : best;
     return tag ?? [0.8, 0.3];
   }
 
@@ -229,7 +229,7 @@ export async function mountTerrain(canvas: HTMLCanvasElement, places: TerrainPla
     else if (!calm && mix === 1 && rise === 1) {
       if (now - moved > 900) { clock += dt / 15; const k = 0.5 - 0.5 * Math.cos(clock * Math.PI * 2); const goal = to.place.max * (0.03 + 0.9 * k); level += (goal - level) * Math.min(1, dt * 3); dirty = true; }
     } else if (calm && !level) { level = to.place.max * 0.5; }
-    levelOn += ((rise > 0.96 && mix > 0.9 ? 1 : 0) - levelOn) * Math.min(1, dt * 6);
+    levelOn = calm ? 1 : levelOn + ((rise > 0.96 && mix > 0.9 ? 1 : 0) - levelOn) * Math.min(1, dt * 6);
     if (dirty || levelOn < 0.99) {
       const [lx, ly] = labelAt(level); onLevel(level, lx, ly);
       gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);

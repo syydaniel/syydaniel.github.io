@@ -1,5 +1,5 @@
-// The atlas: one ink-wash base shared by the three maps (Journey, Places,
-// Photography). The world is drawn here, not fetched as somebody else's tiles:
+// The atlas: the ink-wash base under the map on the places page. The world is drawn here,
+// not fetched as somebody else's tiles:
 // Natural Earth coastlines decoded from public/atlas/countries.json (TopoJSON,
 // scripts/build-atlas.mjs) become paper land on a washed sea, a hairline coast,
 // dashed borders and a 10° graticule, all in the page's two inks. Beyond zoom 5

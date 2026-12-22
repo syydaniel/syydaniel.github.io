@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import { notes } from '../../data/notes';
+import { films, filmPage } from '../../data/films';
+import { photos } from '../../data/trips';
+import { langPaths, month, pick, to, type Lang } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const list = notes.map((n) => ({ ...n, pic: photos.find((p) => p.id === n.photo), vid: films.find((f) => f.bvid === n.film) }));
+---
+
+<Base
+  lang={lang} path="/notes/" player
+  title={t('Notes · Yiyang Shen', '随手写 · 沈亦旸')}
+  description={t('Things I’ve posted on LinkedIn, in fewer words.', '在 LinkedIn 上发过的东西，这里写短了。')}
+>
+  <section class="wrap top">
+    <h1>{t('Notes', '随手写')}</h1>
+    <p class="lead">{t('Things I’ve posted on LinkedIn, in fewer words.', '都是在 LinkedIn 上发过的，这里写短了，原帖有链接。')}</p>
+  </section>
+  <section class="wrap">
+    <ol class="list">
+      {list.map((n) => (
+        <li>
+          <p class="meta">{month(lang, n.date)}</p>
+          <div class="prose">
+            <p>{n[lang]}</p>
+            {(n.link || n.vid || n.href) && (
+              <p class="small links">
+                {n.vid && <a class="link" href={filmPage(n.vid.bvid)} data-film={n.vid.bvid} data-name={n.vid.title[lang]}>{t('Watch the video', '看视频')}</a>}
+                {n.link && <a class="link" href={n.link.href} lang="en">{n.link.label}</a>}
+                {n.href && <a class="link" href={n.href}>{t('The post', '原帖')}</a>}
+              </p>
+            )}
+          </div>
+          {n.pic && (
+            <a class="pic" href={to(lang, `/photography/#${n.pic.id}`)}>
+              <img src={n.pic.mid} alt={n.pic.alt[lang]} width={n.pic.width} height={n.pic.height} loading="lazy" decoding="async" style={`background:${n.pic.tone}`} />
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .list li { display: grid; grid-template-columns: 9rem minmax(0, 38em) minmax(0, 18rem); gap: 1rem clamp(1.5rem, 4vw, 4rem); align-items: start; padding-block: clamp(1.6rem, 4.4vh, 2.6rem); border-top: 1px solid var(--line); }
+  .list .meta { padding-top: .25rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+  .pic { grid-column: 3; overflow: hidden; border-radius: 2px; }
+  .pic img { width: 100%; transition: transform 1.1s var(--ease); }
+  .pic:hover img { transform: scale(1.025); }
+  @media (max-width: 999px) { .list li { grid-template-columns: 1fr; gap: .5rem; } .pic { grid-column: 1; max-width: 26rem; margin-top: .8rem; } }
+</style>

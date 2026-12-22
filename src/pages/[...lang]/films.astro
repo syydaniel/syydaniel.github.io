@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import Film from '../../components/Film.astro';
+import { films, BILIBILI_SPACE, type Kind } from '../../data/films';
+import { langPaths, pick, type Lang, type Loc } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const [latest, ...rest] = films;
+const years = [...new Set(rest.map((f) => f.date.slice(0, 4)))].map((y) => ({ y, list: rest.filter((f) => f.date.startsWith(y)) }));
+const kinds: [Kind, Loc][] = [['animation', { en: 'Animation', zh: '动画' }], ['talk', { en: 'Explainers', zh: '讲解' }], ['howto', { en: 'How it’s made', zh: '教程和幕后' }], ['trip', { en: 'Travel', zh: '旅行' }]];
+const tools: [string, string, Loc][] = [
+  ['kaikou', '开口', { en: 'Voice-overs in your own cloned voice: recording, cloning, picking the best takes, cleaning up.', zh: '用克隆的自己的声音配旁白，从录音、克隆到挑句子、做后期。' }],
+  ['kazi', '卡字', { en: 'Explainer animation where things move on the word being spoken.', zh: '做讲解动画，念到哪个字，画面就动哪里。' }],
+  ['juzu', '剧组', { en: 'A whole crew for a ten to twenty minute video, from the script to the final render.', zh: '做一条十几二十分钟的视频，从写稿一直到出片。' }],
+  ['zhenshi-kaiguan', '真实感开关', { en: 'Realistic 3D from plain code, switched on one level at a time.', zh: '纯代码渲染写实画面，分七级，一级一级打开看。' }],
+  ['renwei', '人味', { en: 'Finds the AI phrasing in a Chinese script and takes it out.', zh: '把口播稿里的 AI 腔挑出来改掉。' }],
+  ['dilixian-zuoqu', '地理线作曲', { en: 'Writes music from the real heights along a line of latitude.', zh: '拿一条纬线上的真实海拔写曲子。' }]
+];
+---
+
+<Base
+  lang={lang} path="/films/" player
+  title={t('Videos · Yiyang Shen', '视频 · 沈亦旸')}
+  description={t(`${films.length} videos on Bilibili: travel, animation made with code and AI, and explainers about both.`, `B 站上的 ${films.length} 个视频：旅行、用代码和 AI 做的动画，还有讲怎么做的。`)}
+>
+  <section class="wrap top">
+    <h1>{t('Videos', '视频')}</h1>
+    <p class="lead">
+      {t(`${films.length} so far, all on Bilibili and nearly all in Chinese. It used to be travel and time-lapses. Since this autumn it has mostly been animation made with code and AI, and me explaining things.`,
+        `都在 B 站，到现在 ${films.length} 个。以前拍旅行和延时，今年秋天开始用代码和 AI 做动画，也做讲解。`)}
+    </p>
+  </section>
+
+  <section class="wrap newest">
+    <Film film={latest} lang={lang} w={1280} sizes="(min-width: 1300px) 60rem, 92vw" eager />
+    <p class="small">{t('The newest one. The list updates itself every morning.', '最新的一个。片单每天早上自己更新。')}</p>
+  </section>
+
+  <section class="wrap sec">
+    <div class="choices filter" role="group" aria-label={t('Kind', '类别')}>
+      <button type="button" class="choice" data-kind="" aria-pressed="true">{t('All', '全部')}</button>
+      {kinds.map(([k, name]) => <button type="button" class="choice" data-kind={k} aria-pressed="false">{name[lang]}</button>)}
+    </div>
+    {years.map(({ y, list }) => (
+      <div class="year">
+        <h2 class="num">{y}</h2>
+        <div class="grid">{list.map((f) => <Film film={f} lang={lang} attrs={{ 'data-is': f.kind ?? '' }} sizes="(min-width: 1100px) 20rem, (min-width: 640px) 44vw, 46vw" />)}</div>
+      </div>
+    ))}
+    <p class="out"><a class="link" href={BILIBILI_SPACE}>{t('My page on Bilibili', '我的 B 站主页')}</a></p>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="tools">
+    <h2 id="tools">{t('The tools, if you want to make your own', '做视频的工具，都开源了')}</h2>
+    <p class="lead">{t('How I make these is written down as skills for Claude Code. They’re free to take.', '做视频的步骤都写成了 Claude Code 的 skill，随便拿去用。')}</p>
+    <ul class="tools">
+      {tools.map(([repo, name, what]) => (
+        <li><h3><a class="link" href={`https://github.com/syydaniel/${repo}`}><span lang="zh-CN">{name}</span>{lang === 'en' && <span class="py"> {repo}</span>}</a></h3><p>{what[lang]}</p></li>
+      ))}
+    </ul>
+    <p><a class="link" href="https://github.com/syydaniel/skills">{t('All of them, with an installer', '全部，带安装脚本')}</a></p>
+  </section>
+</Base>
+
+<style>
+  .newest { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(1.5rem, 3.4vw, 3.5rem); }
+  .newest :global(.film) { grid-area: 1 / 1 / 2 / 3; display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto 1fr; }
+  .newest :global(.cover) { grid-row: 1 / 4; }
+  .newest :global(.name) { grid-column: 2; margin-top: -.25em; font: 400 clamp(1.5rem, 2.5vw, 2.3rem)/1.22 var(--serif); letter-spacing: -.01em; }
+  /* New titles arrive every day, so the small Chinese heading font cannot hold them all. */
+  html:lang(zh) .newest :global(.name) { margin-top: -.2em; font: 600 clamp(1.4rem, 2.1vw, 1.9rem)/1.4 var(--sans); letter-spacing: 0; }
+  .newest :global(.film .meta) { grid-column: 2; margin-top: .8rem; }
+  .newest .small { grid-area: 1 / 2; align-self: end; max-width: 16rem; pointer-events: none; }
+  .filter { margin-bottom: 1rem; }
+  .year { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem 2rem; padding-block: 1.8rem; border-top: 1px solid var(--line); }
+  .year h2 { position: sticky; top: calc(var(--head-h) + 1rem); align-self: start; font-size: 1.7rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.9rem 1.3rem; }
+  .out { margin-top: 1rem; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.8rem var(--gap); margin-block: 2rem 2.2rem; }
+  .tools p { margin-top: .35rem; }
+  .py { font-weight: 420; color: var(--ink-3); }
+  @media (max-width: 799px) { .newest, .newest :global(.film) { display: block; } .newest :global(.name) { margin-top: .7rem !important; font-size: 1.35rem !important; } .newest :global(.film .meta) { margin-top: .2rem; } .newest .small { max-width: none; margin-top: .7rem; } }
+  @media (max-width: 719px) { .year { grid-template-columns: 1fr; } .year h2 { position: static; } .grid { grid-template-columns: 1fr 1fr; gap: 1.4rem .9rem; } .grid :global(.name) { font-size: .95rem; } }
+</style>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLElement>('.filter .choice')];
+  const films = [...document.querySelectorAll<HTMLElement>('[data-is]')];
+  const show = (kind: string) => {
+    films.forEach((f) => (f.hidden = !!kind && f.dataset.is !== kind));
+    document.querySelectorAll<HTMLElement>('.year').forEach((y) => (y.hidden = !y.querySelector('[data-is]:not([hidden])')));
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.kind!)));
+</script>

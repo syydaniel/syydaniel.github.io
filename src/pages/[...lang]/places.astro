@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import travel from '../../data/travel.generated.json';
+import { photos, placeOf, trips } from '../../data/trips';
+import { films, filmPage } from '../../data/films';
+import { langPaths, pick, to, type Lang } from '../../lib/site';
+import type { Spot } from '../../scripts/places-map';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const { stats, countries } = travel;
+const n = (x: number) => x.toLocaleString('en-US');
+const zhCity: Record<string, string> = { Hermanus: '赫曼努斯', 'Mossel Bay': '莫塞尔湾', Praia: '普拉亚', George: '乔治', 'Port Elizabeth': '伊丽莎白港', 'Düsseldorf': '杜塞尔多夫', Frankfurt: '法兰克福' };
+const enCity: Record<string, string> = { 'Xigazê': 'Shigatse' };
+const city = (c: { en: string; zh: string }) => (lang === 'zh' ? zhCity[c.en] ?? c.zh : enCity[c.en] ?? c.en);
+const LIMIT = 12;
+const rows = countries.map((c) => {
+  const mine = photos.filter((p) => p.location.country === c.en);
+  return { ...c, photos: mine.length, trip: mine.length ? trips.find((x) => x.shots.some((s) => s.location.country === c.en))?.id : undefined, film: films.find((f) => f.a3 === c.a3) };
+});
+// One round picture per place, the first of its trip's own order.
+const spots: Spot[] = [];
+for (const p of trips.flatMap((x) => x.shots)) {
+  const [x, y] = p.location.coords, near = spots.find((s) => Math.hypot(s.at[0] - x, (s.at[1] - y) * 1.6) < 0.35);
+  if (near) near.n++; else spots.push({ at: [x, y], id: p.id, thumb: p.thumb, name: placeOf(p, lang), n: 1 });
+}
+---
+
+<Base
+  lang={lang} path="/places/" player
+  title={t('Places · Yiyang Shen', '足迹 · 沈亦旸')}
+  description={t(`A map drawn from my GPS tracks: ${stats.countries} countries since ${stats.firstYear}.`, `用 GPS 记录画的地图，${stats.firstYear} 年以来去过的 ${stats.countries} 个国家。`)}
+>
+  <section class="wrap top">
+    <h1>{t('Places', '足迹')}</h1>
+    <p class="lead">
+      {t(`I’ve kept GPS tracks since ${stats.firstYear}. This is all of them, in squares of about ten kilometres: ${stats.countries} countries, ${stats.cities} cities, ${n(stats.km)} km over ${n(stats.days)} days. The taller the column, the longer I stayed.`,
+        `从 ${stats.firstYear} 年开始记 GPS，这张图就是拿那些记录画的，十公里左右一格。${stats.countries} 个国家，${stats.cities} 座城市，${stats.days} 天里走了 ${n(stats.km)} 公里。柱子越高，待得越久。`)}
+    </p>
+  </section>
+
+  <div class="table">
+    <div id="places-map" data-version={travel.version} role="region" aria-label={t('Map', '地图')} tabindex="-1"></div>
+    <p class="wrap small tip"><span class="mouse">{t('Drag to move, right-drag to turn. Zoom in and photographs appear.', '拖动平移，按住右键旋转。放大以后会冒出照片。')}</span><span class="touch">{t('Two fingers to move and zoom. Zoom in and photographs appear.', '两根手指移动和缩放。放大以后会冒出照片。')}</span></p>
+  </div>
+
+  <section class="wrap sec" aria-label={t('Countries', '国家')}>
+    <ul class="lands">
+      {rows.map((c) => (
+        <li data-a3={c.a3}>
+          <h2><button type="button" data-go={c.a3}>{lang === 'zh' ? c.zh : c.en}</button></h2>
+          <p class="cities">{c.cities.slice(0, LIMIT).map(city).join(lang === 'zh' ? '、' : ', ')}{c.cities.length > LIMIT && t(` and ${c.cities.length - LIMIT} more`, `，还有 ${c.cities.length - LIMIT} 个`)}</p>
+          <p class="small more">
+            {c.trip && <a class="link" href={to(lang, `/photography/#${c.trip}`)}>{t(`${c.photos} photograph${c.photos > 1 ? 's' : ''}`, `${c.photos} 张照片`)}</a>}
+            {c.film && <a class="link" href={filmPage(c.film.bvid)} data-film={c.film.bvid} data-name={c.film.title[lang]}>{t('A video', '视频')}</a>}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <script type="application/json" id="spots" data-page={to(lang, '/photography/')} set:html={JSON.stringify(spots)} />
+</Base>
+
+<style>
+  #places-map { height: min(74svh, 46rem); background: var(--paper-3); outline: none; }
+  .table { border-block: 1px solid var(--line); }
+  .tip { padding-block: .8rem; }
+  .touch { display: none; }
+  @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } #places-map { height: 62svh; } }
+  .lands li { display: grid; grid-template-columns: 12rem minmax(0, 1fr) auto; gap: .3rem 2rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .lands h2 { font-size: 1.35rem; line-height: 1.3; }
+  .lands button { font: inherit; color: inherit; transition: color .2s; }
+  .lands button:hover, .lands li.on button { color: var(--zhusha); }
+  .cities { color: var(--ink-3); font-size: 1rem; }
+  .more { display: flex; gap: 1.2rem; }
+  @media (max-width: 799px) { .lands li { grid-template-columns: 1fr; } }
+  :global(.spot) { display: block; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--paper-3) center / cover; border: 2px solid var(--paper-hi); box-shadow: 0 2px 10px rgb(10 12 12 / .35); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, border-color .2s; }
+  :global(.near .spot) { opacity: 1; visibility: visible; }
+  :global(.spot:hover) { border-color: var(--zhusha); z-index: 3; }
+  :global(.spot[data-n])::after { content: attr(data-n); position: absolute; right: -.45rem; top: -.35rem; min-width: 1.25rem; padding: 0 .3rem; border-radius: 1rem; background: var(--seal); color: var(--on-seal); font: 500 .75rem/1.25rem 'Instrument Sans', sans-serif; text-align: center; }
+</style>
+
+<script>
+  import { warm } from '../../scripts/warm';
+  const el = document.getElementById('places-map')!, spots = document.getElementById('spots')!;
+  const items = [...document.querySelectorAll<HTMLElement>('.lands li')];
+  let table: Promise<{ mark(a: string): void; go(a: string): void }> | null = null;
+  const load = () => (table ??= import('../../scripts/places-map').then((m) => m.mountPlaces(el, el.dataset.version!, JSON.parse(spots.textContent!), spots.dataset.page!)));
+  warm(el, load);
+  items.forEach((li) => {
+    const a3 = li.dataset.a3!;
+    li.addEventListener('mouseenter', () => { if (table) table.then((m) => m.mark(a3)); });
+    li.querySelector('button')!.addEventListener('click', () => {
+      items.forEach((x) => x.classList.toggle('on', x === li));
+      el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      load().then((m) => m.go(a3));
+    });
+  });
+</script>

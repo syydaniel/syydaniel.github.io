@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Terrain from '../../components/Terrain.astro';
 import ThesisMap from '../../components/ThesisMap.astro';
 import Film from '../../components/Film.astro';
-import Shot from '../../components/Shot.astro';
+import Rows from '../../components/Rows.astro';
 import { films } from '../../data/films';
 import { notes } from '../../data/notes';
 import { photos, shot } from '../../data/trips';
@@ -35,7 +35,7 @@ const note = notes[0];
 
   <section class="wrap sec">
     <div class="sec-head"><h2>{t('Photographs', '照片')}</h2><a class="link" href={to(lang, '/photography/')}>{t(`All ${photos.length}`, `全部 ${photos.length} 张`)}</a></div>
-    <div class="rows">{picked.map((p) => <Shot photo={p} lang={lang} href={to(lang, `/photography/#${p.id}`)} />)}</div>
+    <Rows photos={picked} lang={lang} base={to(lang, '/photography/')} />
   </section>
 
   <section class="wrap sec work">
@@ -61,7 +61,7 @@ const note = notes[0];
   <section class="wrap sec note">
     <h2>{t('Last thing I wrote', '最近写的')}</h2>
     <div class="prose">
-      <p>{lang === 'zh' ? note.zh : note.text}</p>
+      <p>{lang === 'zh' ? note.zh : note.en}</p>
       <p class="meta">{month(lang, note.date)} · <a class="link" href={to(lang, '/notes/')}>{t('Earlier notes', '以前写的')}</a></p>
     </div>
   </section>

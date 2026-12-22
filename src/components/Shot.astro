@@ -1,12 +1,15 @@
 ---
 // One photograph in a row. With `href` it leads to its place on the photographs page.
 import { placeOf, type Shot } from '../data/trips';
+import type { Seat } from '../lib/rows';
 import type { Lang } from '../lib/site';
-interface Props { photo: Shot; lang: Lang; href?: string; eager?: boolean; hidden?: boolean; sizes?: string }
-const { photo: p, lang, href = `#${p.id}`, eager = false, hidden = false, sizes = '(min-width: 1100px) 30rem, (min-width: 700px) 45vw, 92vw' } = Astro.props;
+interface Props { photo: Shot; lang: Lang; href?: string; eager?: boolean; hidden?: boolean; seats: [Seat, Seat, Seat] }
+const { photo: p, lang, href = `#${p.id}`, eager = false, hidden = false, seats: [s, m, l] } = Astro.props;
 const r = +(p.width / p.height).toFixed(4);
+const seat = [s, m, l].map((x, i) => `--n${i}:${x.n};--s${i}:${x.s}`).join(';');
+const sizes = `(min-width: 1000px) min(${Math.round(l.s * 1312)}px, ${Math.round(l.s * 91)}vw), (min-width: 600px) ${Math.round(m.s * 92)}vw, ${Math.round(s.s * 90)}vw`;
 ---
-<a class="shot" href={href} style={`--r:${r};--tone:${p.tone}`} data-shot={p.id} hidden={hidden}>
+<a class="shot" href={href} style={`--r:${r};--tone:${p.tone};${seat}`} data-shot={p.id} hidden={hidden}>
   <img src={p.mid} srcset={`${p.thumb} ${Math.round(420 * Math.min(1, r))}w, ${p.mid} ${Math.round(960 * Math.min(1, r))}w, ${p.src} ${p.width}w`} sizes={sizes} alt={p.alt[lang]} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   <span class="cap" aria-hidden="true">{p.alt[lang]}</span>
 </a>

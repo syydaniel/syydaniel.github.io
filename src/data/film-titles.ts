@@ -1,7 +1,7 @@
 // English titles and kinds for the videos that arrive from Bilibili on their own.
 import type { Kind } from './films';
 export const titles: Record<string, [Kind, string]> = {
-  BV1pKSwzDEtL: ['animation', "You got into a US PhD, so first learn to find free pizza"],
+  BV1pKSwzDEtL: ['animation', "A 23% chance: you got into a PhD in the US. Lesson one is free pizza"],
   BV1jvUszKEna: ['talk', 'I asked Opus 5.5 what 2027 will be like'],
   BV1khmozNEjX: ['talk', 'I checked 163 videos about making money with AI'],
   BV15XUcziEAM: ['trip', 'Two years in Europe, from one 12 August to another'],

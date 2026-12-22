@@ -1,0 +1,15 @@
+---
+// A set of photographs laid in rows. `open` of them show; the rest wait, hidden.
+import Shot from './Shot.astro';
+import type { Shot as Photo } from '../data/trips';
+import { rows } from '../lib/rows';
+import type { Lang } from '../lib/site';
+interface Props { photos: Photo[]; lang: Lang; open?: number; base?: string; eager?: number; targets?: [number, number, number] }
+const { photos, lang, open = photos.length, base = '', eager = 0, targets = [1.95, 3.1, 4.1] } = Astro.props;
+const ratio = (p: Photo) => p.width / p.height;
+const lay = (t: number) => [...rows(photos.slice(0, open).map(ratio), t), ...rows(photos.slice(open).map(ratio), t)];
+const [s, m, l] = targets.map(lay);
+---
+<div class="rows">
+  {photos.map((p, i) => <Shot photo={p} lang={lang} href={`${base}#${p.id}`} eager={i < eager} hidden={i >= open} seats={[s[i], m[i], l[i]]} />)}
+</div>

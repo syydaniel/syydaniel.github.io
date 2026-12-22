@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import ThesisMap from '../../components/ThesisMap.astro';
+import { work } from '../../data/research';
+import { langPaths, pick, type Lang } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+---
+
+<Base
+  lang={lang} path="/research/"
+  title={t('Research · Yiyang Shen', '研究 · 沈亦旸')}
+  description={t('What I have worked on: microplastics in the world’s rivers, brown water in Lapland, city trees in Vancouver, soil microbes under bamboo.', '做过的研究：全球河流里的微塑料、拉普兰的棕色河水、温哥华的行道树、毛竹林底下的微生物。')}
+>
+  <section class="wrap top">
+    <h1>{t('Research', '研究')}</h1>
+    <p class="lead">
+      {t('Most of what I do is modelling. Someone has measured a few places, and I work out what that means for the whole river, or the whole city.',
+        '我做的大多是建模：手里只有几个地方的测量数据，要算出整条河或者整座城市的情况。')}
+    </p>
+    <p class="lead">{t('I’m about to start a PhD. More about that once it’s under way.', '接下来要读博了，具体做什么，等开始了再写上来。')}</p>
+  </section>
+
+  <section class="wrap thesis" aria-labelledby="thesis">
+    <ThesisMap lang={lang} />
+    <div class="cols">
+      <div>
+        <h2 id="thesis">{t('How much plastic rivers keep', '河里留住了多少塑料')}</h2>
+        <p class="meta">{t('Master’s thesis, Wageningen, November 2025 to May 2026', '硕士论文，瓦赫宁根，2025 年 11 月到 2026 年 5 月')}</p>
+      </div>
+      <div class="prose">
+        <p>{t('Some of the plastic that gets into a river stays there and never reaches the sea. How much stays has only been measured in some places. I took those measurements and made an estimate for every river sub-basin in the world, all 10,226 of them.',
+          '塑料进了河，有一部分会留在河里，到不了海。留多少，只在一部分地方测过。我拿这些测过的数，去估算全世界 10226 个子流域的情况。')}</p>
+        <p>{t('The data came out of 251 published papers. A language model pulled the numbers, 3,148 of them. Then I trained a LightGBM model on those and compared what it said with an existing model, MARINA-Multi. My supervisors were Dr. Maryna Strokal and Dr. Ilaria Micella.',
+          '数据来自 251 篇论文，让大语言模型一条条抽出来，一共 3148 条。再用 LightGBM 建模，结果和已有的 MARINA-Multi 模型对了一遍。导师是 Maryna Strokal 博士和 Ilaria Micella 博士。')}</p>
+        <p><a href="https://github.com/syydaniel/microplastic-water-thesis-code">{t('Code and data on GitHub', '代码和数据在 GitHub 上')}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="before">
+    <h2 id="before">{t('Before that', '再往前')}</h2>
+    <ul class="work">
+      {work.map((w) => (
+        <li>
+          <p class="meta">{w.when[lang]}<br />{w.where[lang]}</p>
+          <div class="prose">
+            <h3>{w.title[lang]}</h3>
+            <p>{w.text[lang]}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .top .lead + .lead { margin-top: .7em; }
+  .cols, .work li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 1rem clamp(2rem, 6vw, 6rem); }
+  .cols { margin-top: clamp(1.6rem, 5vh, 3rem); }
+  .cols .meta { margin-top: .7rem; }
+  .work { margin-top: 1.6rem; }
+  .work li { padding-block: clamp(1.5rem, 4vh, 2.4rem); border-top: 1px solid var(--line); }
+  .work h3 + p { margin-top: .5rem; }
+  @media (max-width: 799px) { .cols, .work li { grid-template-columns: 1fr; gap: .5rem; } .cols .prose { margin-top: .8rem; } }
+</style>

@@ -8,7 +8,7 @@ export const work: Work[] = [
     title: { en: 'Brown water in Lapland', zh: '拉普兰的棕色河水' },
     text: {
       en: 'I spent the summer as a research assistant at the University of Eastern Finland, with Prof. Frank Berninger. We took water samples from streams in the boreal forest and measured the dissolved organic carbon in them, which is what turns that water the colour of tea. In August I also helped teach at the AI4Science summer school in Joensuu.',
-      zh: '那个夏天在东芬兰大学给 Frank Berninger 教授做研究助理。去北方针叶林的小河里取水样，回实验室测溶解有机碳，河水发棕、像茶一样，就是因为它。八月又在约恩苏的 AI4Science 暑期学校当了助教。'
+      zh: '那个夏天在东芬兰大学给 Frank Berninger 教授做研究助理。去北方针叶林的小河里取水样，回实验室测溶解有机碳，河水是茶色的，就是因为它。八月又在约恩苏的 AI4Science 暑期学校当了助教。'
     },
     where: { en: 'Joensuu and Lapland, Finland', zh: '芬兰，约恩苏和拉普兰' }
   },
@@ -17,7 +17,7 @@ export const work: Work[] = [
     title: { en: 'Trees and hot ground in the city', zh: '城里的树和发烫的地面' },
     text: {
       en: 'Two projects at UBC. In one I went through the City of Surrey’s inventory of more than 130,000 trees with Dr. Andrew Adams, to see which species die early and how long the others last. In the other, with Prof. Melissa McHale and Cody Bingham, we mapped the campus at 30 metres and followed how building on it had changed the ground temperature from 2014 to 2022.',
-      zh: '在 UBC 的两个项目。一个是和 Andrew Adams 博士整理萨里市十三万多棵树的清查数据，看哪些树种死得早、别的能活多久。另一个是和 Melissa McHale 教授、Cody Bingham 一起，用 30 米的分辨率画出校园，再看 2014 到 2022 年盖的那些楼让地面温度变了多少。'
+      zh: '在 UBC 的两个项目。一个是和 Andrew Adams 博士整理萨里市十三万多棵树的清查数据，看哪些树种死得早，剩下的能活多久。另一个是和 Melissa McHale 教授、Cody Bingham 一起，用 30 米的分辨率画出校园，再看 2014 到 2022 年盖的那些楼让地面温度变了多少。'
     },
     where: { en: 'Vancouver, Canada', zh: '加拿大，温哥华' }
   },

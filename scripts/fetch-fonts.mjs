@@ -4,10 +4,8 @@
 //
 //   node scripts/fetch-fonts.mjs
 //
-// Latin and Latin Extended subsets only for the Latin families. The Chinese
-// families are fetched as `text=` subsets holding just the glyphs the site sets in
-// display sizes (the name, the seals, the chapter numerals). The full Noto Serif SC
-// used by the Chinese interface stays on Google Fonts, loaded on demand.
+// Latin and Latin Extended subsets only. The name and the seals are a `text=` subset
+// of Noto Serif SC; the Chinese headings are another, made by build-cjk-font.mjs.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -18,9 +16,8 @@ const SUBSETS = new Set(['latin', 'latin-ext']);
 const DISPLAY_GLYPHS = '沈亦旸印壹贰叁肆伍陆柒捌玖水土';
 
 const families = [
-  { slug: 'fraunces', query: 'family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1' },
+  { slug: 'fraunces', query: 'family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1' },
   { slug: 'instrument-sans', query: 'family=Instrument+Sans:ital,wght@0,400..700;1,400..700' },
-  { slug: 'jetbrains-mono', query: 'family=JetBrains+Mono:wght@400..500' },
   { slug: 'noto-serif-sc-display', query: `family=Noto+Serif+SC:wght@200..900&text=${encodeURIComponent(DISPLAY_GLYPHS)}`, text: true },
 ];
 

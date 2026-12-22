@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import Rows from '../../components/Rows.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { photos, trips } from '../../data/trips';
+import { langPaths, pick, to, type Lang } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const all = trips.flatMap((x) => x.shots);
+---
+
+<Base
+  lang={lang} path="/photography/"
+  title={t('Photographs · Yiyang Shen', '照片 · 沈亦旸')}
+  description={t(`${photos.length} photographs: the Faroe Islands, an eclipse in Spain, animals in Kruger and Svalbard, aurora in Lapland, and the fields around Wageningen.`, `${photos.length} 张照片：法罗群岛、西班牙的日全食、克鲁格和斯瓦尔巴的动物、拉普兰的极光，还有瓦赫宁根家门口。`)}
+  image="/og-image.jpg"
+>
+  <Fragment slot="head"><noscript set:html={'<style>.shot[hidden]{display:block!important}.unfold{display:none!important}</style>'} /></Fragment>
+  <section class="wrap top">
+    <h1>{t('Photographs', '照片')}</h1>
+    <p class="lead">
+      {t('Mostly animals, coastlines and things in the sky. Nearly all of it is from 2026, when I finished my thesis and went travelling. Click one to see it large.',
+        '拍得最多的是动物、海岸和天上的东西。大部分是 2026 年的，那年写完论文就到处跑。点开可以看大图。')}
+    </p>
+    <nav class="choices jump" aria-label={t('Trips', '去过的地方')}>{trips.map((x) => <a class="choice" href={`#${x.id}`}>{x.name[lang]}</a>)}</nav>
+  </section>
+
+  {trips.map((x, i) => (
+    <section class="wrap trip" id={x.id} aria-labelledby={`${x.id}-name`}>
+      <div class="head-row">
+        <h2 id={`${x.id}-name`}>{x.name[lang]}</h2>
+        <p class="meta">{x.when[lang]}</p>
+        <p class="note">{x.note[lang]}</p>
+      </div>
+      <Rows photos={x.shots} lang={lang} open={x.open} eager={i === 0 ? 4 : 0} />
+      {x.shots.length > x.open && <button type="button" class="btn unfold">{t(`${x.shots.length - x.open} more`, `还有 ${x.shots.length - x.open} 张`)}</button>}
+    </section>
+  ))}
+
+  <section class="wrap sec room-link">
+    <h2>{t('Twelve of them on the walls of a 3D room', '挑了十二张，挂在一间 3D 屋子里')}</h2>
+    <a class="btn" href={to(lang, '/gallery/')}>{t('Go in', '进去看看')}</a>
+  </section>
+  <Lightbox lang={lang} photos={all} />
+</Base>
+
+<style>
+  .jump { margin-top: 2rem; }
+  .trip { padding-block: clamp(1.8rem, 5vh, 3.4rem); scroll-margin-top: calc(var(--head-h) - 1rem); }
+  .head-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: end; gap: .3rem var(--gap); margin-bottom: 1.3rem; }
+  .head-row h2 { grid-row: 1; }
+  .head-row .meta { grid-row: 2; }
+  .head-row .note { grid-column: 2; grid-row: 1 / 3; max-width: 34em; }
+  .unfold { margin-top: 1.1rem; }
+  .shot:global(.in) { animation: in .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+  @keyframes in { from { opacity: 0; transform: translateY(14px); } }
+  .room-link { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2.4rem; }
+  @media (max-width: 719px) {
+    .head-row { grid-template-columns: 1fr; }
+    .head-row .note { grid-column: 1; grid-row: auto; margin-top: .3rem; }
+  }
+</style>
+
+<script>
+  const unfold = (sec: Element) => {
+    sec.querySelectorAll<HTMLElement>('.shot[hidden]').forEach((s, i) => { s.hidden = false; s.style.setProperty('--i', String(i)); s.classList.add('in'); });
+    const b = sec.querySelector<HTMLElement>('.unfold');
+    const had = document.activeElement === b;
+    b?.remove();
+    return had;
+  };
+  document.querySelectorAll('.unfold').forEach((b) => b.addEventListener('click', () => {
+    const sec = b.closest('.trip')!, first = sec.querySelector<HTMLElement>('.shot[hidden]');
+    if (unfold(sec)) first?.focus({ preventScroll: true });
+  }));
+  document.addEventListener('unfold', (e) => unfold((e as CustomEvent<HTMLElement>).detail.closest('.trip')!));
+</script>
