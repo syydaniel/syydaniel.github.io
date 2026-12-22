@@ -1,0 +1,90 @@
+---
+import Seal from './Seal.astro';
+import { NAV, pick, to, type Lang } from '../lib/site';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = pick(lang);
+// The sub-pages belong to a page in the menu.
+const section = path === '/gallery/' ? '/photography/' : path === '/nya-translator/' ? '/about/' : path;
+const here = (p: string) => section === p;
+const languages = [
+  { code: 'en', label: 'EN', name: 'English', href: path },
+  { code: 'zh', label: '中', name: '中文', href: `/zh${path}` },
+  { code: 'cat', label: '喵', name: t('Nya, the cat language', '猫语'), href: path }
+];
+---
+
+<header class="head" id="site-head">
+  <div class="wrap bar">
+    <a class="me" href={to(lang, '/')} aria-current={path === '/' ? 'page' : undefined} data-home>
+      <Seal size={34} label="" /><span>{t('Yiyang Shen', '沈亦旸')}</span>
+    </a>
+    <nav class="links" aria-label={t('Pages', '页面')}>
+      {NAV.map((n) => (
+        <a href={to(lang, n.path)} aria-current={here(n.path) ? 'page' : undefined}>
+          {n[lang]}{here(n.path) && <i class="mark" aria-hidden="true" />}
+        </a>
+      ))}
+    </nav>
+    <div class="tools">
+      <div class="langs" role="group" aria-label={t('Language', '语言')}>
+        {languages.map((l) => (
+          <a href={l.href} data-set-lang={l.code} title={l.name} aria-label={l.name} hreflang={l.code === 'zh' ? 'zh-CN' : 'en'} aria-current={l.code === lang ? 'true' : undefined}>{l.label}</a>
+        ))}
+      </div>
+      <button type="button" class="round ink" data-theme-toggle aria-label={t('Light or dark', '切换深浅')} title={t('Light or dark', '切换深浅')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor" /></svg>
+      </button>
+      <button type="button" class="menu-btn" id="menu-open" aria-haspopup="dialog">{t('Menu', '菜单')}</button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label={t('Menu', '菜单')}>
+  <div class="wrap">
+    <button type="button" class="menu-btn close" id="menu-close">{t('Close', '关闭')}</button>
+    <ul>
+      <li><a class="serif" href={to(lang, '/')} aria-current={path === '/' ? 'page' : undefined}>{t('Home', '首页')}</a></li>
+      {NAV.map((n) => <li><a class="serif" href={to(lang, n.path)} aria-current={here(n.path) ? 'page' : undefined}>{n[lang]}</a></li>)}
+    </ul>
+    <p class="menu-langs">
+      {languages.map((l) => <a href={l.href} data-set-lang={l.code} hreflang={l.code === 'zh' ? 'zh-CN' : 'en'} aria-current={l.code === lang ? 'true' : undefined}>{l.name}</a>)}
+    </p>
+  </div>
+</dialog>
+
+<style>
+  .head { position: fixed; inset: 0 0 auto 0; z-index: 40; height: var(--head-h); view-transition-name: site-head; transition: background .3s, box-shadow .3s; }
+  .head.stuck { background: color-mix(in srgb, var(--paper) 93%, transparent); box-shadow: 0 1px 0 var(--line); }
+  @supports (backdrop-filter: blur(1px)) { .head.stuck { background: color-mix(in srgb, var(--paper) 84%, transparent); backdrop-filter: blur(14px) saturate(1.2); } }
+  .bar { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+  .me { display: inline-flex; align-items: center; gap: .7rem; font-family: var(--serif); font-size: 1.16rem; font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .me :global(.seal) { transition: transform .5s var(--ease); }
+  .me:hover :global(.seal) { transform: rotate(-5deg); }
+  .me:active :global(.seal) { transform: scale(.9); transition-duration: .08s; }
+  .links { margin-left: auto; display: flex; gap: clamp(1rem, 2vw, 1.9rem); }
+  .links a { position: relative; padding: .7rem 0; font-size: .97rem; line-height: 1.3; color: var(--ink-3); white-space: nowrap; transition: color .2s; }
+  .links a:hover, .links a[aria-current] { color: var(--ink); }
+  .mark { position: absolute; left: 0; right: 0; bottom: .42rem; height: 2px; background: var(--zhusha); view-transition-name: nav-mark; }
+  .tools { display: flex; align-items: center; gap: .55rem; }
+  .langs { display: flex; }
+  .langs a { display: grid; place-items: center; min-width: 2rem; height: 2.75rem; padding: 0 .3rem; font-size: .9rem; color: var(--ink-4); transition: color .2s; }
+  .langs a:hover, .langs a[aria-current] { color: var(--ink); }
+  .langs a[aria-current] { font-weight: 600; }
+  .ink { color: var(--ink-2); }
+  .ink svg { transition: transform .6s var(--ease); }
+  :global([data-theme='dark']) .ink svg { transform: rotate(180deg); }
+  .menu-btn { display: none; min-height: 2.75rem; padding: 0 .2rem; color: var(--ink); font-weight: 500; }
+  .menu { width: 100vw; height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); }
+  .menu .wrap { height: 100%; display: flex; flex-direction: column; }
+  .close { display: block; align-self: flex-end; margin-top: .75rem; }
+  .menu ul { margin-block: auto; display: grid; gap: .1rem; }
+  .menu li a { display: block; padding: .38rem 0; font-size: clamp(1.9rem, 8.6vw, 2.7rem); line-height: 1.25; }
+  .menu li a[aria-current] { color: var(--zhusha); }
+  .menu-langs { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; padding: 1.2rem 0 2rem; color: var(--ink-3); }
+  .menu-langs a { padding: .55rem 0; }
+  .menu-langs a[aria-current] { color: var(--ink); font-weight: 600; }
+  .menu[open] { animation: sheet .34s var(--ease); }
+  @keyframes sheet { from { opacity: 0; transform: translateY(-14px); } }
+  @media (max-width: 899px) { .links, .langs { display: none; } .tools { margin-left: auto; } .menu-btn { display: block; } }
+</style>

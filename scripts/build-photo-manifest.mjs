@@ -1,23 +1,19 @@
 #!/usr/bin/env node
 /**
- * Reads everything in /photos/, extracts EXIF (GPS + DateTimeOriginal + camera),
- * and writes src/data/photos.generated.json.
+ * Reads every picture in /photos/ and writes
+ *   public/photos/<folder>/<name>.webp      1600 px, what the viewer opens
+ *   public/photos/<folder>/<name>.m.webp     960 px, for the grids
+ *   public/photos/<folder>/<name>.s.webp     420 px, for the map and small tiles
+ *   src/data/photos.generated.json           place, date, caption, real width and height
  *
- * Photos without GPS can be geo-tagged with a YAML-like sidecar `.meta.json`:
- *   photos/
- *     wageningen-canal.jpg
- *     wageningen-canal.meta.json   -> { "location": { "name": "Wageningen", "country": "Netherlands", "coords": [5.6645, 51.9692] }, "caption": "..." }
- *
- * Photos with GPS in EXIF: just drop the file in; the script reads coords automatically.
- *
- * Also generates reasonable thumbnails next to the original (not yet implemented — for now
- * the site serves originals as thumbs; add sharp() later if needed).
+ * The published copies carry no EXIF: no camera serial number, no GPS. Place and
+ * camera come from the sidecar `.meta.json` next to each photo (see photos/README.md).
  */
-
-import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile, stat } from 'node:fs/promises';
 import { join, extname, basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import exifr from 'exifr';
+import sharp from 'sharp';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PHOTOS_DIR = join(ROOT, 'photos');
@@ -50,10 +46,20 @@ async function walk(dir, out = []) {
   return out;
 }
 
-async function copyTree(src, dest) {
-  if (!(await exists(src))) return;
-  const { cp } = await import('node:fs/promises');
-  await cp(src, dest, { recursive: true });
+// One picture in three sizes. A copy newer than its original is left alone.
+const SIZES = [['', 1600, 82], ['.m', 960, 78], ['.s', 420, 74]];
+async function publish(file, base) {
+  await mkdir(join(base, '..'), { recursive: true });
+  const made = (await stat(file)).mtimeMs;
+  for (const [tag, width, quality] of SIZES) {
+    const out = `${base}${tag}.webp`;
+    if ((await exists(out)) && (await stat(out)).mtimeMs >= made) continue;
+    await sharp(file).rotate().resize({ width, height: width, fit: 'inside', withoutEnlargement: true }).webp({ quality }).toFile(out);
+  }
+  const m = await sharp(`${base}.webp`).metadata();
+  // The colour the frame shows before the picture arrives.
+  const { data } = await sharp(`${base}.s.webp`).resize(1, 1).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { width: m.width, height: m.height, tone: '#' + [...data].slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('') };
 }
 
 async function readSidecar(photoPath) {
@@ -86,23 +92,11 @@ async function main() {
     return;
   }
 
-  // Copy photos to /public/photos/ so they're served
-  const { cp, mkdir } = await import('node:fs/promises');
   const publicPhotos = join(PUBLIC_DIR, 'photos');
-  await mkdir(publicPhotos, { recursive: true });
-
   const manifest = [];
-  for (const file of files) {
+  const keep = new Set();
+  const one = async (file) => {
     const rel = relative(PHOTOS_DIR, file);
-    const dest = join(publicPhotos, rel);
-    await mkdir(join(dest, '..'), { recursive: true });
-    try {
-      await cp(file, dest);
-    } catch (e) {
-      console.warn(`⚠️  failed to copy ${rel}: ${e.message}`);
-      continue;
-    }
-
     const sidecar = await readSidecar(file);
     let exif = {};
     try {
@@ -117,7 +111,7 @@ async function main() {
 
     if (!coords) {
       console.warn(`⚠️  ${rel} has no GPS EXIF and no .meta.json — skipping. Add a sidecar to include it.`);
-      continue;
+      return;
     }
 
     const takenAt =
@@ -126,15 +120,18 @@ async function main() {
         ? exif.DateTimeOriginal.toISOString()
         : exif.CreateDate instanceof Date
         ? exif.CreateDate.toISOString()
-        : new Date(0).toISOString());
+        : ''); // a photo without a date sorts last and shows none
 
-    const srcUrl = '/photos/' + rel.split('\\').join('/');
+    const stem = rel.slice(0, -extname(rel).length);
+    const size = await publish(file, join(publicPhotos, stem));
+    SIZES.forEach(([tag]) => keep.add(join(publicPhotos, `${stem}${tag}.webp`)));
+    const url = '/photos/' + stem.split('\\').join('/');
     const photo = {
-      id: sidecar?.id ?? slugify(rel),
-      src: srcUrl,
-      thumb: sidecar?.thumb ?? srcUrl,
-      width: exif.ExifImageWidth ?? exif.ImageWidth ?? 1600,
-      height: exif.ExifImageHeight ?? exif.ImageHeight ?? 1067,
+      id: sidecar?.id ?? slugify(rel.replace(/[\\/]/g, '-')),
+      src: `${url}.webp`,
+      mid: `${url}.m.webp`,
+      thumb: `${url}.s.webp`,
+      ...size,
       takenAt,
       location: {
         name: sidecar?.location?.name ?? 'Unknown location',
@@ -159,17 +156,16 @@ async function main() {
     };
 
     manifest.push(photo);
-  }
+  };
+  // A few at a time: resizing is most of the work.
+  const queue = [...files];
+  await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await one(queue.shift()); }));
 
-  // Also copy thumbnail directories (named `_thumbs`) so they're served too.
-  const photosDirEntries = await readdir(PHOTOS_DIR, { recursive: true, withFileTypes: true });
-  for (const e of photosDirEntries) {
-    if (e.isDirectory() && (e.name === '_thumbs' || e.name.startsWith('_thumbs'))) {
-      const parentPath = e.parentPath ?? e.path ?? PHOTOS_DIR;
-      const src = join(parentPath, e.name);
-      const relDir = relative(PHOTOS_DIR, src);
-      const dest = join(publicPhotos, relDir);
-      await copyTree(src, dest);
+  // public/photos is generated: anything in it that no longer has an original goes.
+  if (await exists(publicPhotos)) {
+    for (const e of await readdir(publicPhotos, { recursive: true, withFileTypes: true })) {
+      const full = join(e.parentPath ?? e.path, e.name);
+      if (e.isFile() && !keep.has(full)) await rm(full, { force: true });
     }
   }
 

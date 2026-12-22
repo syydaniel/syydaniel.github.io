@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import Terrain from '../../components/Terrain.astro';
+import ThesisMap from '../../components/ThesisMap.astro';
+import Film from '../../components/Film.astro';
+import Shot from '../../components/Shot.astro';
+import { films } from '../../data/films';
+import { notes } from '../../data/notes';
+import { photos, shot } from '../../data/trips';
+import { langPaths, month, pick, to, type Lang } from '../../lib/site';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const picked = ['svalbard-walrus', 'faroe-islands-dji_20260824141506_0364_d_1', 'south-africa-dsc_6096', 'sweden-aurora-curl', 'south-africa-mongooses', 'spain-dsc_8694', 'south-africa-dsc_4266'].map(shot);
+const [latest, ...older] = films;
+const note = notes[0];
+---
+
+<Base
+  lang={lang} path="/" player
+  title={t('Yiyang Shen', '沈亦旸')}
+  description={t('I model rivers and soil, and I’m about to start a PhD. Research, photographs, videos, and a map of where I’ve been.', '做环境建模，主要是河流和土壤，马上开始读博。这里有我的研究、照片、视频，还有一张足迹地图。')}
+>
+  <section class="wrap hero">
+    <div class="say">
+      <h1>{t('Yiyang Shen', '沈亦旸')}</h1>
+      <p class="lead">
+        {t('I study water and soil, mostly with computer models. My master’s thesis at Wageningen was about microplastics in rivers: how much a river keeps, and how much it carries out to sea. I’m about to start a PhD.',
+          '我做环境建模，主要是河流和土壤。硕士在瓦赫宁根读的，论文算的是全世界的河能留住多少微塑料。接下来读博，很快就开始。')}
+      </p>
+      <p class="small hint">{t('I’ve been to all five of these places, and the heights are real. Drag to turn them.', '这几个地方我都去过，高度是真实的，可以拖着转。')}</p>
+    </div>
+    <div class="map"><Terrain lang={lang} /></div>
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-head"><h2>{t('Photographs', '照片')}</h2><a class="link" href={to(lang, '/photography/')}>{t(`All ${photos.length}`, `全部 ${photos.length} 张`)}</a></div>
+    <div class="rows">{picked.map((p) => <Shot photo={p} lang={lang} href={to(lang, `/photography/#${p.id}`)} />)}</div>
+  </section>
+
+  <section class="wrap sec work">
+    <div>
+      <h2>{t('Microplastics in 10,226 river basins', '10226 个子流域里的微塑料')}</h2>
+      <div class="prose">
+        <p>{t('For my thesis I collected 3,148 measurements from 251 published studies and used them to estimate how much plastic each river basin in the world holds back. The dots are where people had actually taken samples. Everywhere else had to be worked out.',
+          '硕士论文从 251 篇论文里整理出 3148 条测量数据，用它们估算了全球每个子流域各能截住多少。图上的点是真有人去采过样的地方，剩下的只能靠算。')}</p>
+        <p><a class="link" href={to(lang, '/research/')}>{t('What else I’ve worked on', '其他做过的研究')}</a></p>
+      </div>
+    </div>
+    <ThesisMap lang={lang} />
+  </section>
+
+  <section class="wrap sec">
+    <div class="sec-head"><h2>{t('Videos', '视频')}</h2><a class="link" href={to(lang, '/films/')}>{t(`All ${films.length}`, `全部 ${films.length} 个`)}</a></div>
+    <div class="latest">
+      <Film film={latest} lang={lang} sizes="(min-width: 900px) 52rem, 92vw" />
+      <div class="more">{older.slice(0, 2).map((f) => <Film film={f} lang={lang} />)}</div>
+    </div>
+  </section>
+
+  <section class="wrap sec note">
+    <h2>{t('Last thing I wrote', '最近写的')}</h2>
+    <div class="prose">
+      <p>{lang === 'zh' ? note.zh : note.text}</p>
+      <p class="meta">{month(lang, note.date)} · <a class="link" href={to(lang, '/notes/')}>{t('Earlier notes', '以前写的')}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; min-height: min(100svh, 60rem); padding-top: var(--head-h); }
+  .say { position: relative; z-index: 1; padding-block: 2rem; }
+  .hero .lead { margin-top: 1.5rem; max-width: 27em; }
+  .hint { margin-top: 1.6rem; max-width: 30em; }
+  .map :global(.stage) { height: min(68svh, 44rem); margin: 0 calc(-1 * var(--gut)) 0 -8rem; }
+  .work { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap) clamp(2rem, 6vw, 6rem); align-items: center; }
+  .work .prose { margin-top: 1.3rem; }
+  .latest { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--gap); }
+  .latest > :global(.film .name) { font-size: 1.25rem; }
+  .more { display: grid; gap: 1.6rem; align-content: start; }
+  .note { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 1.4rem clamp(2rem, 6vw, 6rem); }
+  @media (max-width: 899px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; padding-top: calc(var(--head-h) + 1.5rem); }
+    .say { padding-block: 0; }
+    .hint { margin-top: 1rem; }
+    .map :global(.stage) { height: min(46svh, 92vw); margin: 0 calc(-1 * var(--gut)); }
+    .work, .latest, .note { grid-template-columns: 1fr; }
+    .more { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  }
+</style>

@@ -1,0 +1,18 @@
+{
+  "id": "south-africa-guineafowl",
+  "location": {
+    "name": "Kruger National Park",
+    "country": "South Africa",
+    "coords": [
+      31.59,
+      -24.6
+    ]
+  },
+  "takenAt": "2026-06-27T12:23:40.000Z",
+  "caption": "A helmeted guineafowl",
+  "camera": "Nikon Z f",
+  "tags": [
+    "wildlife",
+    "birds"
+  ]
+}

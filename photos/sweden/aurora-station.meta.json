@@ -1,0 +1,18 @@
+{
+  "id": "sweden-aurora-station",
+  "location": {
+    "name": "Abisko",
+    "country": "Sweden",
+    "coords": [
+      18.8,
+      68.35
+    ]
+  },
+  "takenAt": "2024-12-31T21:35:16.000Z",
+  "caption": "The Aurora Sky Station",
+  "camera": "Nikon Z f",
+  "exposure": "20mm · f/2 · 3s · ISO5000",
+  "tags": [
+    "night"
+  ]
+}

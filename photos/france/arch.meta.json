@@ -1,0 +1,14 @@
+{
+  "id": "france-arch",
+  "location": {
+    "name": "Paris",
+    "country": "France",
+    "coords": [
+      2.295,
+      48.874
+    ]
+  },
+  "takenAt": "2026-07-12T07:35:58.000Z",
+  "caption": "Under the Arc de Triomphe",
+  "camera": "DJI Osmo Pocket 3"
+}

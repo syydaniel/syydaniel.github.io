@@ -1,12 +1,18 @@
-import { seedPhotos, type Photo } from './photos';
-
-let generated: Photo[] = [];
-try {
-  const mod = await import('./photos.generated.json');
-  generated = (mod.default ?? mod) as Photo[];
-} catch {
-  generated = [];
+// The list scripts/build-photo-manifest.mjs writes before every build.
+import generated from './photos.generated.json';
+export interface Photo {
+  id: string;
+  src: string; // 1600 px
+  mid: string; // 960 px
+  thumb: string; // 420 px
+  width: number;
+  height: number;
+  tone: string; // the picture's average colour
+  takenAt: string;
+  location: { name: string; country: string; coords: [number, number] };
+  caption?: string;
+  camera?: string;
+  exposure?: string;
+  tags?: string[];
 }
-
-export const photos: Photo[] = generated.length > 0 ? generated : seedPhotos;
-export const isUsingSeedPhotos = generated.length === 0;
+export const photos = generated as unknown as Photo[];

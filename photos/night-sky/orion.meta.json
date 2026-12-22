@@ -1,0 +1,15 @@
+{
+  "id": "night-sky-orion",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "caption": "The Orion Nebula, M42",
+  "tags": [
+    "deep-sky"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "svalbard-walrus",
+  "location": {
+    "name": "Longyearbyen, Svalbard",
+    "country": "Norway",
+    "coords": [
+      15.6,
+      78.22
+    ]
+  },
+  "caption": "A walrus on the shore",
+  "tags": [
+    "wildlife"
+  ]
+}

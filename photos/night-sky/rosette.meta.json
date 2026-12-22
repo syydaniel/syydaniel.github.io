@@ -1,0 +1,15 @@
+{
+  "id": "night-sky-rosette",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "caption": "The Rosette Nebula",
+  "tags": [
+    "deep-sky"
+  ]
+}

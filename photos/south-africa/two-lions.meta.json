@@ -1,0 +1,17 @@
+{
+  "id": "south-africa-two-lions",
+  "location": {
+    "name": "Kruger National Park",
+    "country": "South Africa",
+    "coords": [
+      31.59,
+      -24.6
+    ]
+  },
+  "takenAt": "2026-06-29T15:18:10.000Z",
+  "caption": "Lions in the grass, after sunset",
+  "camera": "Nikon Z f",
+  "tags": [
+    "wildlife"
+  ]
+}

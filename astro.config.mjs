@@ -1,12 +1,9 @@
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
 
 export default defineConfig({
   site: 'https://syydaniel.github.io',
-  integrations: [tailwind({ applyBaseStyles: false })],
-  vite: {
-    ssr: {
-      noExternal: ['three', 'gsap', 'maplibre-gl']
-    }
-  }
+  trailingSlash: 'ignore',
+  // The next page is fetched when a link is pointed at, so changing pages feels immediate.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  vite: { ssr: { noExternal: ['three', 'maplibre-gl'] } }
 });

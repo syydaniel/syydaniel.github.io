@@ -1,0 +1,15 @@
+{
+  "id": "netherlands-lightning",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "caption": "A thunderstorm over Wageningen",
+  "tags": [
+    "night"
+  ]
+}

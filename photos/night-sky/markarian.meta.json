@@ -1,0 +1,15 @@
+{
+  "id": "night-sky-markarian",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "caption": "Markarian’s Chain",
+  "tags": [
+    "deep-sky"
+  ]
+}

@@ -1,0 +1,29 @@
+---
+// Where the 3,148 measurements in my master's thesis come from: one dot per
+// degree of the map, larger where more samples were taken.
+import data from '../data/thesis-sites.json';
+import { coast, place, W, HEIGHT } from '../lib/world';
+import { pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const dots = (data.cells as number[][]).map(([lon, lat, n]) => { const [x, y] = place(lon, lat); return { x, y, r: +(1.5 + Math.sqrt(n) * 0.62).toFixed(2) }; }).sort((a, b) => b.r - a.r);
+---
+
+<svg class="map" viewBox={`0 0 ${W} ${HEIGHT}`} role="img" aria-label={t('World map of the river sampling sites used in the thesis. About two thirds are in Asia.', '论文用到的河流采样点分布图，大约三分之二在亚洲。')}>
+  <path class="coast" d={coast} />
+  <g class="dots">{dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} style={`--d:${Math.round(d.x)}`} />)}</g>
+</svg>
+
+<style>
+  .map { width: 100%; height: auto; overflow: visible; }
+  .coast { fill: var(--paper-3); stroke: var(--line-strong); stroke-width: .6; vector-effect: non-scaling-stroke; }
+  circle { fill: var(--zhusha); fill-opacity: .5; transform-box: fill-box; transform-origin: center; }
+  /* The dots come in from west to east as the map scrolls into view. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .map { view-timeline: --map block; }
+      circle { animation: dot linear both; animation-timeline: --map; animation-range: entry calc(20% + var(--d) * .05%) entry calc(45% + var(--d) * .05%); }
+    }
+  }
+  @keyframes dot { from { transform: scale(0); } }
+</style>

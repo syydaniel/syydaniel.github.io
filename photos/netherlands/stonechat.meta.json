@@ -1,0 +1,18 @@
+{
+  "id": "netherlands-stonechat",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "takenAt": "2026-04-08T15:29:28.000Z",
+  "caption": "A stonechat in the reeds",
+  "camera": "Nikon Z f",
+  "tags": [
+    "wildlife",
+    "birds"
+  ]
+}

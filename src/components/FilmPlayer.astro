@@ -1,74 +1,49 @@
 ---
-// One Bilibili player for the whole site. Any element with data-film="<bvid>"
-// opens it (Films archive, Journey chapters, Places, About, the Journal).
+// One Bilibili player per page. Anything with data-film="<bvid>" opens it; the
+// link underneath goes to Bilibili when scripts are off or a new tab is wanted.
+import { pick, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
 ---
 
-<dialog id="film-dialog" class="film-dialog w-[min(1100px,calc(100vw-2rem))] max-w-none bg-transparent p-0 text-ink-100">
-  <div class="rounded-2xl overflow-hidden bg-ink-950 ring-1 ring-line shadow-2xl">
-    <div class="relative aspect-video bg-black" id="film-dialog-frame"></div>
-    <div class="flex items-center gap-4 px-5 py-4">
-      <div class="min-w-0">
-        <div id="film-dialog-title" class="font-display text-lg leading-snug truncate"></div>
-        <div id="film-dialog-meta" class="meta-line mt-1"></div>
-      </div>
-      <a id="film-dialog-link" href="#" target="_blank" rel="noopener" class="ml-auto shrink-0 text-xs uppercase tracking-[0.2em] text-ink-400 hover:text-sol-400 transition-colors">
-        <span data-i18n="films.on_bilibili">Bilibili</span> ↗
-      </a>
-      <button id="film-dialog-close" type="button" class="group shrink-0 h-9 w-9 play-dot" aria-label="Close">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
+<dialog id="player" class="player" aria-label={t('Video', '视频')}>
+  <div class="frame" data-frame></div>
+  <div class="under">
+    <p data-name></p>
+    <a class="link" data-out target="_blank" rel="noopener">{t('Open on Bilibili', '去 B 站看')}</a>
+    <button type="button" class="round" data-close aria-label={t('Close', '关闭')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg></button>
   </div>
 </dialog>
 
 <style>
-  .film-dialog::backdrop { background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(6px); }
-  .film-dialog[open] { animation: film-in 0.35s var(--ease-film); }
-  @keyframes film-in {
-    from { opacity: 0; transform: translateY(12px) scale(0.98); }
-    to { opacity: 1; transform: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .film-dialog[open] { animation: none; }
-  }
+  .player { width: min(72rem, calc(100vw - 2 * var(--gut)), calc((100dvh - 8rem) * 16 / 9)); color: var(--on-dark); overflow: visible; }
+  .player::backdrop { background: rgb(12 14 14 / .9); }
+  .player[open] { animation: up .4s var(--ease); }
+  @keyframes up { from { opacity: 0; transform: translateY(16px); } }
+  .frame { aspect-ratio: 16 / 9; background: #000; }
+  .frame :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .under { display: flex; align-items: center; gap: 1.2rem; padding-top: .7rem; }
+  .under p { margin-right: auto; line-height: 1.4; }
+  .under .link { color: inherit; white-space: nowrap; }
 </style>
 
 <script>
-  import { filmByBvid, bilibiliPlayer, bilibiliPage } from '../data/films';
-
-  const dialog = document.getElementById('film-dialog') as HTMLDialogElement | null;
-  const frame = document.getElementById('film-dialog-frame');
-  const title = document.getElementById('film-dialog-title');
-  const meta = document.getElementById('film-dialog-meta');
-  const link = document.getElementById('film-dialog-link') as HTMLAnchorElement | null;
-
-  const open = (bvid: string) => {
-    if (!dialog || !frame) return;
-    const film = filmByBvid(bvid);
-    const iframe = document.createElement('iframe');
-    iframe.src = bilibiliPlayer(bvid);
-    iframe.title = 'Bilibili video player';
-    iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
-    iframe.allowFullscreen = true;
-    iframe.className = 'absolute inset-0 w-full h-full border-0';
-    frame.replaceChildren(iframe);
-    const lang = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
-    if (title) title.textContent = film ? film.title[lang] : '';
-    if (meta) meta.innerHTML = film ? `<span>${film.date.replaceAll('-', '.')}</span><i>·</i><span>${film.duration}</span>` : '';
-    if (link) link.href = bilibiliPage(bvid);
-    dialog.showModal();
-  };
-
+  const player = document.getElementById('player') as HTMLDialogElement;
+  const get = (k: string) => player.querySelector<HTMLElement>(`[data-${k}]`)!;
   document.addEventListener('click', (e) => {
-    const trigger = (e.target as HTMLElement)?.closest<HTMLElement>('[data-film]');
-    if (!trigger) return;
+    const from = (e.target as HTMLElement).closest<HTMLElement>('[data-film]');
+    if (!from || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    open(trigger.dataset.film!);
+    const id = from.dataset.film!;
+    const f = document.createElement('iframe');
+    f.src = `https://player.bilibili.com/player.html?bvid=${id}&page=1&high_quality=1&danmaku=0&autoplay=1`;
+    f.title = from.dataset.name ?? 'Bilibili'; f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true;
+    get('frame').replaceChildren(f);
+    get('name').textContent = from.dataset.name ?? '';
+    (get('out') as HTMLAnchorElement).href = `https://www.bilibili.com/video/${id}/`;
+    player.showModal();
   });
-  document.getElementById('film-dialog-close')?.addEventListener('click', () => dialog?.close());
-  dialog?.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
-  });
-  // Stop playback when the dialog closes.
-  dialog?.addEventListener('close', () => frame?.replaceChildren());
+  get('close').addEventListener('click', () => player.close());
+  player.addEventListener('click', (e) => { if (e.target === player) player.close(); });
+  player.addEventListener('close', () => get('frame').replaceChildren());
 </script>

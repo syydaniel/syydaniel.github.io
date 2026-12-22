@@ -1,0 +1,16 @@
+{
+  "id": "night-sky-elephant-trunk",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "takenAt": "2026-04-29T00:10:00.000Z",
+  "caption": "The Elephant’s Trunk, IC 1396",
+  "tags": [
+    "deep-sky"
+  ]
+}

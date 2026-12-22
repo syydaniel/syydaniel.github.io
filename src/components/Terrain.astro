@@ -1,0 +1,78 @@
+---
+// The top of the home page: a contour map of a place I have been to, at its real
+// heights, that turns under the hand. scripts/terrain.ts draws it; without WebGL
+// or scripts, a photograph of the same place stands there instead.
+import relief from '../data/terrain.json';
+import { shot } from '../data/trips';
+import { pick, type Lang, type Loc } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const PLACES: { id: string; step: number; name: Loc; line: Loc; photo: string }[] = [
+  { id: 'fogo', step: 100, name: { en: 'Fogo', zh: '福戈岛' }, photo: 'cape-verde-dji_20260718153648_0263_d',
+    line: { en: 'Fogo, Cape Verde. The volcano stands inside an older crater, and there is a village in there with it. July 2026.', zh: '佛得角，福戈岛。火山外面还套着一圈更老的火山口，里面有个村子。2026 年 7 月去的。' } },
+  { id: 'kalsoy', step: 50, name: { en: 'Kalsoy', zh: '卡尔斯岛' }, photo: 'faroe-islands-dji_20260824141506_0364_d_1',
+    line: { en: 'Kalsoy, in the Faroes. Follow the ridge to its northern end and you come to the Kallur lighthouse. August 2026.', zh: '法罗群岛，卡尔斯岛。北边那道山脊走到头是卡卢尔灯塔。毕业旅行的最后一站，2026 年 8 月。' } },
+  { id: 'table-mountain', step: 50, name: { en: 'Table Mountain', zh: '桌山' }, photo: 'south-africa-dsc_4241',
+    line: { en: 'Table Mountain, Cape Town. The morning I went up, fog had covered the city and only the stadium showed.', zh: '开普敦，桌山。上去那天早上城里全是雾，只有体育场露了出来。' } },
+  { id: 'longyearbyen', step: 50, name: { en: 'Longyearbyen', zh: '朗伊尔城' }, photo: 'svalbard-cabins',
+    line: { en: 'Longyearbyen, Svalbard, 78° north. I went in 2025, and again in June 2026.', zh: '斯瓦尔巴，北纬 78 度。2025 年去过，2026 年 6 月又去了。' } },
+  { id: 'wageningen', step: 5, name: { en: 'Wageningen', zh: '瓦赫宁根' }, photo: 'netherlands-dji_0150',
+    line: { en: 'Wageningen, where I did my master’s. Nothing is wrong with the map. The highest point on it is 72 metres.', zh: '瓦赫宁根，读硕士的地方。图没有坏，这一片最高的地方就是 72 米。' } }
+];
+const heights = relief.places as Record<string, { km: number; max: number }>;
+const data = PLACES.map((p) => ({ id: p.id, step: p.step, km: heights[p.id].km, max: heights[p.id].max, line: p.line[lang], photo: shot(p.photo).src }));
+---
+
+<div class="land" id="land" data-places={JSON.stringify(data)}>
+  <div class="stage">
+    <canvas id="land-canvas" tabindex="0" role="img" aria-label={t(`Relief map of ${PLACES[0].name.en}. Left and right arrows turn it.`, `${PLACES[0].name.zh}的地形图，左右方向键可以转动。`)}></canvas>
+    <p class="level num" id="land-level" aria-hidden="true"><i></i><span></span></p>
+    <noscript><img src={shot(PLACES[0].photo).src} alt={PLACES[0].line[lang]} /></noscript>
+  </div>
+  <div class="which">
+    <div class="choices" role="group" aria-label={t('Which place', '换一个地方')}>
+      {PLACES.map((p, i) => <button type="button" class="choice" data-land={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.name[lang]}</button>)}
+    </div>
+    <p class="small" id="land-line" aria-live="polite">{PLACES[0].line[lang]}</p>
+  </div>
+</div>
+
+<style>
+  .stage { position: relative; }
+  canvas { width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .6s; outline-offset: -6px; }
+  canvas.on { opacity: 1; }
+  canvas[data-held] { cursor: grabbing; }
+  .stage :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
+  .level { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .55rem; color: var(--zhusha); font-size: 1.05rem; line-height: 1; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .level.on { opacity: 1; }
+  .level i { width: 1.6rem; height: 1.5px; background: currentColor; }
+  .which .choices { gap: 0 1.35rem; }
+  .which .small { margin-top: .35rem; max-width: 34em; min-height: 3.1em; }
+</style>
+
+<script>
+  import { mountTerrain, type TerrainPlace } from '../scripts/terrain';
+  const land = document.getElementById('land')!, canvas = document.getElementById('land-canvas') as HTMLCanvasElement;
+  const level = document.getElementById('land-level')!, read = level.querySelector('span')!, line = document.getElementById('land-line')!;
+  type P = TerrainPlace & { line: string; photo: string };
+  const places: P[] = JSON.parse(land.dataset.places!);
+  let now = places[0], swap = 0;
+  const photo = () => { const im = new Image(); im.src = now.photo; im.alt = now.line; canvas.parentElement!.querySelector('img')?.remove(); canvas.hidden = true; level.hidden = true; canvas.after(im); };
+  const unit = document.documentElement.dataset.lang === 'zh' ? ' 米' : ' m';
+  let shown = -1;
+  const start = async () => {
+    const terrain = await mountTerrain(canvas, places, now.id, (m, x, y) => { level.style.transform = `translate(${Math.min(x * canvas.clientWidth + 6, canvas.clientWidth - level.offsetWidth - 8)}px, calc(${y * canvas.clientHeight}px - 50%))`; const v = Math.round(m); if (v !== shown) { shown = v; read.textContent = v.toLocaleString('en') + unit; } }).catch(() => null);
+    if (terrain) { canvas.classList.add('on'); setTimeout(() => level.classList.add('on'), 1900); canvas.addEventListener('terrain:lost', photo); } else photo();
+    addEventListener('pagehide', (e) => { if (!e.persisted) terrain?.destroy(); });
+    document.querySelectorAll<HTMLButtonElement>('[data-land]').forEach((b) => b.addEventListener('click', () => {
+      now = places.find((p) => p.id === b.dataset.land)!;
+      document.querySelectorAll('[data-land]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      canvas.setAttribute('aria-label', now.line);
+      if (terrain && !canvas.hidden) terrain.show(now.id); else photo();
+      line.style.transition = 'opacity .16s'; line.style.opacity = '0';
+      clearTimeout(swap); swap = window.setTimeout(() => { line.textContent = now.line; line.style.opacity = ''; }, 170);
+    }));
+  };
+  // The text comes first; the map starts once the page has been drawn.
+  requestAnimationFrame(() => setTimeout(start, 0));
+</script>

@@ -1,0 +1,18 @@
+{
+  "id": "sweden-corona",
+  "location": {
+    "name": "Swedish Lapland",
+    "country": "Sweden",
+    "coords": [
+      19,
+      68.33
+    ]
+  },
+  "takenAt": "2025-01-01T19:01:10.000Z",
+  "caption": "Directly overhead, New Year’s Day",
+  "camera": "Nikon Z f",
+  "exposure": "20mm · f/1.8 · 4s · ISO2000",
+  "tags": [
+    "night"
+  ]
+}

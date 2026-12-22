@@ -1,0 +1,15 @@
+---
+import { coverAt, filmPage, type Film } from '../data/films';
+import { day, type Lang } from '../lib/site';
+interface Props { film: Film; lang: Lang; w?: number; sizes?: string; eager?: boolean; meta?: boolean; attrs?: Record<string, string> }
+const { film, lang, w = 640, sizes = '(min-width: 900px) 26rem, 92vw', eager = false, meta = true, attrs = {} } = Astro.props;
+---
+<a class="film" href={filmPage(film.bvid)} data-film={film.bvid} data-name={film.title[lang]} {...attrs}>
+  <span class="cover">
+    <img src={coverAt(film.cover, w)} srcset={[480, 800, 1280].map((x) => `${coverAt(film.cover, x)} ${x}w`).join(', ')} sizes={sizes} alt="" width="640" height="360" loading={eager ? 'eager' : 'lazy'} decoding="async" referrerpolicy="no-referrer" />
+    <span class="time">{film.duration.replace(/^0/, '')}</span>
+    <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg></span>
+  </span>
+  <span class="name" lang={lang === 'en' && film.title.en === film.title.zh ? 'zh-CN' : undefined}>{film.title[lang]}</span>
+  {meta && <span class="meta">{day(lang, film.date)}</span>}
+</a>

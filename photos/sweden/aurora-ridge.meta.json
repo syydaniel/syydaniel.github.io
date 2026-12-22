@@ -1,0 +1,18 @@
+{
+  "id": "sweden-aurora-ridge",
+  "location": {
+    "name": "Abisko",
+    "country": "Sweden",
+    "coords": [
+      18.8,
+      68.35
+    ]
+  },
+  "takenAt": "2024-12-31T22:58:20.000Z",
+  "caption": "Aurora behind the ridge",
+  "camera": "Nikon Z f",
+  "exposure": "20mm · f/1.8 · 2.5s · ISO4000",
+  "tags": [
+    "night"
+  ]
+}

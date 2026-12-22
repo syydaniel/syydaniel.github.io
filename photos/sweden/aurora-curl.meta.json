@@ -1,0 +1,18 @@
+{
+  "id": "sweden-aurora-curl",
+  "location": {
+    "name": "Swedish Lapland",
+    "country": "Sweden",
+    "coords": [
+      19,
+      68.33
+    ]
+  },
+  "takenAt": "2025-01-02T18:40:20.000Z",
+  "caption": "It curled up like this at 18:40",
+  "camera": "Nikon Z f",
+  "exposure": "20mm · f/1.8 · 4s · ISO3200",
+  "tags": [
+    "night"
+  ]
+}

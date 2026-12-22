@@ -1,0 +1,15 @@
+{
+  "id": "south-africa-leopard",
+  "location": {
+    "name": "Kruger National Park",
+    "country": "South Africa",
+    "coords": [
+      31.59,
+      -24.6
+    ]
+  },
+  "caption": "There is a leopard in this tree",
+  "tags": [
+    "wildlife"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "netherlands-aurora",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "caption": "Aurora over the fields outside Wageningen",
+  "tags": [
+    "night"
+  ]
+}

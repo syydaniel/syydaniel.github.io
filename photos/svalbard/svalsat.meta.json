@@ -1,0 +1,12 @@
+{
+  "id": "svalbard-svalsat",
+  "location": {
+    "name": "Longyearbyen, Svalbard",
+    "country": "Norway",
+    "coords": [
+      15.6,
+      78.22
+    ]
+  },
+  "caption": "The satellite station above the town"
+}

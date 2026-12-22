@@ -1,0 +1,17 @@
+{
+  "id": "south-africa-mongooses",
+  "location": {
+    "name": "Kruger National Park",
+    "country": "South Africa",
+    "coords": [
+      31.59,
+      -24.6
+    ]
+  },
+  "takenAt": "2026-06-27T12:24:29.000Z",
+  "caption": "Two banded mongooses",
+  "camera": "Nikon Z f",
+  "tags": [
+    "wildlife"
+  ]
+}

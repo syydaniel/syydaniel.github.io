@@ -1,0 +1,15 @@
+{
+  "id": "night-sky-pleiades",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "caption": "The Pleiades, M45",
+  "tags": [
+    "deep-sky"
+  ]
+}

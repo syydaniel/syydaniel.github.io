@@ -1,0 +1,123 @@
+/* The page: paper, ink, one red. Colours come from theme.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; background: var(--paper); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink-2);
+  font: 400 1.0625rem/1.62 'Instrument Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+:lang(zh) { line-break: strict; }
+html:lang(zh) body { font-size: 1.03rem; line-height: 1.82; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg, canvas, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--zhusha); outline-offset: 3px; border-radius: 2px; }
+::selection { background: color-mix(in srgb, var(--zhusha) 24%, transparent); }
+[hidden] { display: none !important; }
+
+:root {
+  --gut: clamp(1.25rem, 4.4vw, 4.5rem);
+  --wide: 82rem;
+  --gap: clamp(1.5rem, 3vw, 3rem);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --serif: 'Fraunces', 'Noto Serif SC Site', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --head-h: 4.25rem;
+}
+.wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
+main { display: block; min-height: 70vh; outline: none; }
+main:focus-visible { outline: none; }
+
+/* ---- type ---- */
+h1, h2, h3, .serif { font-family: var(--serif); font-weight: 420; color: var(--ink); text-wrap: balance; }
+h1 { font-size: clamp(2.7rem, 6.2vw, 5.1rem); line-height: 1.02; letter-spacing: -.026em; font-variation-settings: 'SOFT' 30, 'WONK' 0; }
+h2 { font-size: clamp(1.75rem, 3.1vw, 2.6rem); line-height: 1.12; letter-spacing: -.018em; }
+h3 { font-size: clamp(1.2rem, 1.6vw, 1.42rem); line-height: 1.28; letter-spacing: -.008em; font-weight: 470; }
+html:lang(zh) :is(h1, h2, h3, .serif) { font-weight: 600; letter-spacing: 0; line-height: 1.32; }
+html:lang(zh) h1 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: 1.2; }
+html:lang(zh) h2 { font-size: clamp(1.6rem, 2.7vw, 2.25rem); }
+.lead { font-size: clamp(1.12rem, 1.45vw, 1.32rem); line-height: 1.55; color: var(--ink-2); max-width: 36em; text-wrap: pretty; }
+html:lang(zh) .lead { line-height: 1.85; font-size: clamp(1.08rem, 1.3vw, 1.2rem); }
+.prose { max-width: 38em; }
+.prose > * + * { margin-top: 1.05em; }
+.small { font-size: .9rem; line-height: 1.55; color: var(--ink-3); }
+.meta { font-size: .875rem; line-height: 1.5; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* A link in text: a hairline that inks itself red. */
+.link, .prose a:not([class]) {
+  color: var(--ink); background: linear-gradient(var(--zhusha), var(--zhusha)) 0 100% / 0 1.5px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat;
+  padding-bottom: .12em; transition: background-size .45s var(--ease), color .2s;
+}
+.link:hover, .prose a:not([class]):hover { background-size: 100% 1.5px, 100% 1px; color: var(--zhusha); }
+
+/* ---- page tops and sections ---- */
+.top { padding-top: calc(var(--head-h) + clamp(2.5rem, 7vh, 5.5rem)); padding-bottom: clamp(2rem, 5vh, 3.5rem); }
+.top .lead { margin-top: clamp(1.1rem, 2.4vh, 1.7rem); }
+.sec { padding-block: clamp(3rem, 8vh, 6rem); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; margin-bottom: clamp(1.4rem, 3.4vh, 2.3rem); }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+/* ---- buttons and choices ---- */
+.btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 3px; color: var(--ink); font-size: .97rem; line-height: 1.2; transition: border-color .2s, color .2s, background .2s; }
+.btn:hover { border-color: var(--zhusha); color: var(--zhusha); }
+.btn.solid { background: var(--seal); border-color: var(--seal); color: var(--on-seal); }
+.btn.solid:hover { background: var(--seal-2); }
+.choices { display: flex; flex-wrap: wrap; gap: .15rem 1.25rem; }
+.choice { position: relative; padding: .55rem 0; color: var(--ink-3); font-size: 1rem; line-height: 1.3; transition: color .2s; }
+.choice::after { content: ''; position: absolute; inset: auto 0 .3rem 0; height: 2px; background: var(--zhusha); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s var(--ease); }
+.choice:hover { color: var(--ink); }
+.choice[aria-pressed='true'], .choice[aria-current='true'] { color: var(--ink); }
+.choice[aria-pressed='true']::after, .choice[aria-current='true']::after { transform: scaleX(1); }
+
+/* ---- pictures: true proportions, rows that fill the width at any size ---- */
+.rows { --h: clamp(9.5rem, 21vw, 19rem); display: flex; flex-wrap: wrap; gap: clamp(.4rem, .8vw, .75rem); }
+.rows::after { content: ''; flex: 1e6 1 0; }
+.shot { position: relative; display: block; flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--h)); max-width: calc(var(--r) * var(--h) * 1.7); background: var(--tone, var(--paper-3)); overflow: hidden; border-radius: 2px; }
+.shot img { width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; transition: transform 1.1s var(--ease); }
+.shot .cap { position: absolute; inset: auto 0 0 0; padding: 2.4rem .9rem .7rem; font-size: .875rem; line-height: 1.4; color: #f6f2e9; background: linear-gradient(transparent, rgb(12 14 14 / .72)); opacity: 0; transform: translateY(.4rem); transition: opacity .3s, transform .5s var(--ease); pointer-events: none; }
+@media (hover: hover) { .shot:hover img { transform: scale(1.025); } .shot:hover .cap { opacity: 1; transform: none; } }
+.shot:focus-visible .cap { opacity: 1; transform: none; }
+.shot:focus-visible { outline-offset: 2px; }
+
+/* ---- a video ---- */
+.film { display: block; width: 100%; }
+.film .cover { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; background: var(--paper-4); }
+.film .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.film .time { position: absolute; right: .5rem; bottom: .5rem; padding: .08rem .42rem; border-radius: 2px; background: rgb(14 16 16 / .78); color: #f6f2e9; font-size: .8rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.film .name { display: block; margin-top: .7rem; color: var(--ink); line-height: 1.38; font-weight: 500; transition: color .2s; text-wrap: pretty; }
+.film .meta { display: block; margin-top: .18rem; }
+.film .play { position: absolute; left: 50%; top: 50%; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--seal); color: var(--on-seal); opacity: 0; transform: scale(.8); transition: opacity .25s, transform .45s var(--ease); }
+@media (hover: hover) { .film:hover .play { opacity: 1; transform: none; } .film:hover .cover img { transform: scale(1.03); } .film:hover .name { color: var(--zhusha); } }
+.film:focus-visible .play { opacity: 1; transform: none; }
+
+/* ---- dialogs ---- */
+dialog { color: inherit; border: 0; padding: 0; margin: auto; background: transparent; max-width: none; max-height: none; }
+body.locked { overflow: hidden; }
+.round { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: inherit; transition: background .2s, color .2s; }
+.round:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+
+.skip { position: fixed; left: 1rem; top: -4rem; z-index: 60; background: var(--paper-hi); color: var(--ink); padding: .7rem 1rem; border: 1px solid var(--line-strong); }
+.skip:focus { top: 1rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- moving between pages: the sheet changes, the header stays, the red mark walks to the new page ---- */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+html:not([data-transition])::view-transition-old(root) { animation: leave .18s ease-in both; }
+html:not([data-transition])::view-transition-new(root) { animation: arrive .42s cubic-bezier(.22, 1, .36, 1) .06s both; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---- 猫语: each word is one cat ---- */
+.nya-cat { display: inline-block; vertical-align: -.32em; color: var(--ochre-2); }
+html[data-cat] :is(p, h1, h2, h3, li, .lead) { text-wrap: wrap; }
+
+@media print { header, footer, dialog { display: none; } }

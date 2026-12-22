@@ -1,0 +1,18 @@
+{
+  "id": "netherlands-pheasant",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "takenAt": "2026-04-08T15:54:15.000Z",
+  "caption": "A pheasant",
+  "camera": "Nikon Z f",
+  "tags": [
+    "wildlife",
+    "birds"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "night-sky-north-america",
+  "location": {
+    "name": "Wageningen",
+    "country": "Netherlands",
+    "coords": [
+      5.66,
+      51.97
+    ]
+  },
+  "caption": "The North America Nebula, NGC 7000",
+  "tags": [
+    "deep-sky"
+  ]
+}

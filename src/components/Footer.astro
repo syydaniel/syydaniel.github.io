@@ -1,82 +1,40 @@
 ---
 import { profile } from '../data/profile';
-import Seal from './Seal.astro';
-const year = new Date().getFullYear();
+import { NAV, pick, to, type Lang } from '../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
 ---
 
-<footer class="relative z-10 mt-10 border-t border-line bg-gradient-to-b from-transparent to-ink-950/60">
-  <!-- 远山: distant ridges in mist behind the name, drifting a little with the scroll. -->
-  <svg class="footer-ridges" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="ridge-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ridge-far-color)" stop-opacity="0.12" /><stop offset="1" stop-color="var(--ridge-far-color)" stop-opacity="0" /></linearGradient>
-      <linearGradient id="ridge-fade-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ridge-near-color)" stop-opacity="0.16" /><stop offset="1" stop-color="var(--ridge-near-color)" stop-opacity="0" /></linearGradient>
-      <linearGradient id="ridge-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--paper-hi)" stop-opacity="0.85" /><stop offset="0.2" stop-color="var(--paper-hi)" stop-opacity="0" /></linearGradient>
-    </defs>
-    <path class="ridge ridge-far" fill="url(#ridge-fade)" d="M0 210 C 90 170, 150 120, 240 140 C 320 158, 360 90, 450 96 C 530 102, 580 150, 660 132 C 740 114, 790 60, 880 72 C 960 82, 1010 140, 1100 120 C 1180 102, 1230 50, 1320 70 C 1380 84, 1410 120, 1440 110 L 1440 320 L 0 320 Z" />
-    <path class="ridge ridge-near" fill="url(#ridge-fade-near)" d="M0 268 C 110 240, 170 200, 260 214 C 350 228, 400 180, 500 186 C 590 192, 640 240, 740 226 C 830 214, 880 160, 980 176 C 1070 190, 1120 236, 1220 222 C 1310 210, 1360 180, 1440 196 L 1440 320 L 0 320 Z" />
-    <!-- Snow in Wageningen lies on the near ridge (html[data-weather='snow']). -->
-    <path class="ridge ridge-snow" fill="url(#ridge-snow)" d="M0 268 C 110 240, 170 200, 260 214 C 350 228, 400 180, 500 186 C 590 192, 640 240, 740 226 C 830 214, 880 160, 980 176 C 1070 190, 1120 236, 1220 222 C 1310 210, 1360 180, 1440 196 L 1440 320 L 0 320 Z" />
-  </svg>
-  <div class="footer-giant" aria-hidden="true">
-    <span class="footer-giant-en">Yiyang <em>Shen</em></span>
-    <!-- 落款: the signature column of a painting, the name written downward with the seal beneath it,
-         sized from the giant name so the column spans its cap height and sits on its baseline. -->
-    <span class="footer-kuan">
-      <span class="footer-kuan-name">沈亦旸</span>
-      <Seal size={64} class="footer-seal" />
-    </span>
-  </div>
-  <div class="mx-auto max-w-6xl px-6 pb-12 pt-10">
-    <div class="flex flex-wrap items-center justify-between gap-4 pb-10 mb-10 border-b border-line">
-      <div class="footer-meta">
-        <p class="footer-clock"><span data-i18n="footer.local_time">Local time, Wageningen</span><b>--<i>:</i>--</b></p>
-        <p class="footer-clock footer-term"><span data-i18n="footer.term">Solar term</span><b data-solar-term></b></p>
-        <p class="footer-clock footer-lunar"><span data-i18n="footer.lunar">Lunar date</span><b data-lunar-date></b><span class="moon" data-moon></span></p>
-        <p class="footer-clock footer-sun" hidden><span data-i18n="footer.sun">Sun</span><b data-sky-sun></b></p>
-        <p class="footer-clock footer-weather" hidden><span data-i18n="footer.weather">Weather</span><b data-sky-weather></b></p>
-      </div>
-      <a href="#hero" class="to-top"><span data-i18n="footer.top">Back to top</span><span aria-hidden="true">↑</span></a>
-      <p class="footer-alive" data-i18n="footer.alive" data-sky-note>The light follows the sky where you are; when it rains in Wageningen, the catchment above fills.</p>
-    </div>
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
       <div>
-        <p class="font-display text-3xl md:text-4xl text-ink-100 leading-tight max-w-md" data-i18n-flush>
-          <span data-i18n="footer.title.a">If you work on</span>
-          <span class="text-gradient" data-i18n="footer.title.b">soil, water or climate,</span>
-          <span data-i18n="footer.title.c">write to me.</span>
-        </p>
-        <p class="mt-4 text-ink-300 text-sm">
-          <span data-i18n="footer.location">{profile.location}</span> · <span data-i18n="footer.location_hint">Open to PhD positions, research collaborations and editorial photo use.</span>
-        </p>
+        <p class="serif mail"><a class="link" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+        <p class="small">{t('English, Chinese, or Nya if you have learned it.', '写中文、英文都行，会猫语的话也可以。')}</p>
       </div>
-      <div class="flex flex-col gap-2 md:items-end">
-        <div class="flex gap-3">
-          {
-            profile.socials.map((s) => (
-              <a
-                href={s.href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={s.label}
-                class="w-10 h-10 rounded-full glass-soft flex items-center justify-center text-ink-200 hover:text-aqua-400 hover:border-aqua-400/40 transition-colors"
-              >
-                {s.icon === 'linkedin' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/></svg>
-                )}
-                {s.icon === 'github' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 002 12.26a10 10 0 006.84 9.53c.5.1.68-.22.68-.48v-1.7c-2.79.62-3.37-1.22-3.37-1.22a2.65 2.65 0 00-1.11-1.47c-.91-.62.07-.6.07-.6a2.11 2.11 0 011.54 1.05 2.16 2.16 0 002.94.83 2.14 2.14 0 01.64-1.34c-2.23-.26-4.57-1.12-4.57-4.97a3.88 3.88 0 011.04-2.7 3.63 3.63 0 01.1-2.66s.85-.27 2.78 1.03a9.57 9.57 0 015.06 0c1.93-1.3 2.78-1.03 2.78-1.03a3.63 3.63 0 01.1 2.66 3.88 3.88 0 011.04 2.7c0 3.87-2.34 4.71-4.58 4.96a2.4 2.4 0 01.68 1.86v2.76c0 .27.18.58.69.48A10 10 0 0022 12.26 10 10 0 0012 2z"/></svg>
-                )}
-                {s.icon === 'mail' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                )}
-              </a>
-            ))
-          }
-        </div>
-        <p class="text-xs text-ink-400" data-i18n="footer.rights" data-i18n-vars={JSON.stringify({ year })}>
-          © {year} Yiyang Shen · Built with Astro
-        </p>
-      </div>
+      <ul class="out">
+        <li><a href={profile.linkedin} rel="me noopener">LinkedIn</a></li>
+        <li><a href={profile.github} rel="me noopener">GitHub</a></li>
+        <li><a href={profile.bilibili} rel="me noopener">{t('Bilibili', '哔哩哔哩')}</a></li>
+      </ul>
+      <ul class="in">
+        {NAV.map((n) => <li><a href={to(lang, n.path)}>{n[lang]}</a></li>)}
+      </ul>
     </div>
+    <p class="meta end">
+      <span>© {new Date().getFullYear()} {t('Yiyang Shen', '沈亦旸')}</span>
+      <span>{t('Heights: Copernicus GLO-30 © DLR, Airbus, ESA. Coastlines: Natural Earth.', '高程数据 Copernicus GLO-30 © DLR、Airbus、ESA；海岸线 Natural Earth。')}</span>
+    </p>
   </div>
 </footer>
+
+<style>
+  .foot { border-top: 1px solid var(--line); padding-block: clamp(2.6rem, 7vh, 4.5rem) 2rem; margin-top: clamp(2rem, 6vh, 4rem); }
+  .cols { display: grid; grid-template-columns: 1.7fr auto auto; gap: 2rem clamp(2.5rem, 7vw, 7rem); align-items: start; }
+  .mail { font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.3; margin-bottom: .7rem; overflow-wrap: anywhere; }
+  .out, .in { font-size: .97rem; color: var(--ink-3); }
+  .out a, .in a { display: inline-block; padding: .28rem 0; transition: color .2s; }
+  .out a:hover, .in a:hover { color: var(--zhusha); }
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 2rem; margin-top: clamp(2.4rem, 6vh, 4rem); }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr 1fr; } .cols > :first-child { grid-column: 1 / -1; } }
+</style>

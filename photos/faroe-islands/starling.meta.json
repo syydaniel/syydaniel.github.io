@@ -1,0 +1,18 @@
+{
+  "id": "faroe-islands-starling",
+  "location": {
+    "name": "Nólsoy",
+    "country": "Faroe Islands",
+    "coords": [
+      -6.67,
+      62
+    ]
+  },
+  "takenAt": "2026-08-22T15:33:33.000Z",
+  "caption": "A starling",
+  "camera": "Nikon Z f",
+  "tags": [
+    "wildlife",
+    "birds"
+  ]
+}
