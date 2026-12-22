@@ -1,353 +1,324 @@
-// Nya (猫猫语) : a small constructed cat language.
+// Nya (猫语), version 1. English in, Nya out.
 //
-// Design: a meaning-based core lexicon + light, regular grammar, plus a
-// productive phonetic fallback so ANY English text can be rendered in Nya. It
-// is meant to be written in the NyaGlyph font, where each letter is drawn as a
-// cat, but it also reads as cute cat words in plain text.
+//   nya-english.ts  reads the English: words, parts of speech, clauses
+//   this file       says it again the way a cat would: scene, prey, cat, pounce, purr
+//   nya-script.ts   draws every word as one cat
 //
-// Phonology  : consonants m n p r w y (+ clusters ny mr pr); vowels a i u e o;
-//              optional codas n r. Syllables are (C)V(n/r). Words are 1-3 of these.
-// Grammar    : articles "a/an" are dropped; "the" -> na. Plurals add suffix -mi.
-//              A clause-final purr particle "nya" precedes . ! ? . Word order
-//              follows the source (analytic, isolating).
-// Orthography: the NyaGlyph cat-glyph font (font/build-cat-font.py).
-//
-// This file is the single source of truth; the website ships a copy.
+// The grammar is written up in docs/nya-grammar.md, and scripts/check-nya.mjs makes sure
+// that every example there is what this file really says. The vowels, consonants, roots
+// and endings are in src/data/nya-roots.ts; the words are in src/data/nya-lexicon.txt.
+import { ROOTS, DIGITS, UNITS, COUNT, POINT, JOINT, SENSES, FORCE, CLASSES, type Class } from '../data/nya-roots.ts';
+import { Reader, CASES, type Clause, type Entry, type Mod, type NP, type Obl, type Pos } from './nya-english.ts';
 
-import { CONCEPTS, radicalsFor } from './nya-logogram';
+export const VERSION = '1.0.0';
+export { ROOTS, POINT, JOINT, SENSES, FORCE, COUNT, CLASSES };
 
-export const VERSION = '0.4.0';
-
-// ---------- core lexicon (English -> Nya) ----------
-export const LEXICON = {
-  // pronouns
-  i: 'mi', me: 'mi', my: 'mii', mine: 'mii', we: 'nau', us: 'nau', our: 'naui', ours: 'naui',
-  you: 'yu', your: 'yui', yours: 'yui',
-  // determiners / demonstratives
-  the: 'na', this: 'ne', that: 'no', these: 'nemi', those: 'nomi',
-  // conjunctions / prepositions
-  and: 'pa', or: 'wo', but: 'pan', of: 'mu', in: 'ni', on: 'nu', to: 'ru', with: 'wim',
-  for: 'pur', from: 'pram', at: 'ya', by: 'mai', as: 'nan', about: 'muri',
-  // be / aux / negation / yes
-  is: 'e', are: 'e', am: 'e', was: 'ewa', were: 'ewa', be: 'e', been: 'ewu',
-  have: 'wom', has: 'wom', had: 'woma', do: 'noo', does: 'noo', will: 'wira',
-  not: 'nim', no: 'nim', yes: 'nya', can: 'kanu',
-  // question words
-  where: 'mawe', how: 'mawo', what: 'mawa', who: 'mawu', why: 'mawi', when: 'mawen',
-  // common verbs
-  study: 'puwa', research: 'purwa', photograph: 'miapo', make: 'manu', made: 'manwa',
-  read: 'rimi', say: 'pawi', talk: 'pawo', change: 'pirwa', collaborate: 'panwa',
-  explore: 'ronya', view: 'wimu', download: 'raupo', hover: 'womu', graduate: 'ranyo',
-  open: 'orin', pick: 'piku', meet: 'miwa', carry: 'karu', stand: 'panu', think: 'rinka',
-  // nouns
-  home: 'muna', journey: 'ranpa', photography: 'miapoo', photo: 'miapo', contact: 'mewo',
-  journal: 'nupa', note: 'nupa', water: 'miru', plastic: 'puran', microplastic: 'mipuran',
-  system: 'pirun', world: 'wora', light: 'rimu', land: 'rano', landscape: 'ranwo',
-  place: 'pora', university: 'winyo', master: 'manyo', field: 'pira', essay: 'nupe',
-  map: 'mapu', timeline: 'ranri', version: 'winu', education: 'puyo', experience: 'panyo',
-  project: 'puro', supervisor: 'puwanyo', card: 'panu', frame: 'mira', year: 'nyaru',
-  time: 'ranu', range: 'ranwe', life: 'riwo', pressure: 'puna', question: 'mawamu',
-  country: 'woni', page: 'peni', comment: 'mewa', post: 'nupo', city: 'puni', forest: 'rumi',
-  cat: 'mau', river: 'mirun', sub: 'pra', basin: 'wano', model: 'monu',
-  // adjectives / adverbs / misc
-  global: 'woru', available: 'womi', published: 'nupi', all: 'ono', latest: 'nuwa',
-  present: 'nyau', ongoing: 'onwa', personal: 'menyo', academic: 'panyu', based: 'muru',
-  built: 'mawu', visible: 'wimi', quiet: 'muwa', good: 'woni', little: 'piri', new: 'nuu',
-  hello: 'nyao', hi: 'nyao', four: 'nyo', one: 'wun', let: 'pan', us2: 'nau'
-};
-
-// ---------- combinatorial roots: a word's SOUND derives from its MEANING ----------
-// Each of the 16 semantic radicals has one canonical syllable. A content word's
-// spoken form is its radicals' syllables joined, so you can HEAR the meaning the
-// same way the cat-sigil's forehead SHOWS it. e.g. river = water+flow = "waro".
-// Onsets use only Nya consonants (m n p r w y); being = "mau" (a cat!).
-export const ROOT_SOUND = {
-  self: 'mi', water: 'wa', flow: 'ro', big: 'wo', small: 'pi', see: 'wi',
-  light: 'ri', made: 'ma', not: 'ni', place: 'po', life: 'nu', change: 'pe',
-  many: 'mu', speak: 'pa', feel: 'ne', being: 'mau'
-};
-// Compose a spoken word from a list of radical ids (the meaning), e.g.
-// ['water','flow'] -> 'waro'. Unknown radicals are skipped.
-export function composeSound(radicals) {
-  if (!radicals || !radicals.length) return '';
-  return radicals.map((r) => ROOT_SOUND[r] || '').join('');
+export interface NyaWord {
+  kind: 'word' | 'name' | 'num' | 'point' | 'joint' | 'end' | 'punct' | 'raw';
+  text: string;
+  /** The roots of a content word; for a pointing word, the being it points at. */
+  roots: string[];
+  pos?: Pos;
+  /** Endings, in order. */
+  ends: string[];
+  /** wowò: more so. wòo: very. */
+  more?: boolean; long?: boolean;
+  base?: string; num?: number; sense?: string; force?: string;
+  /** The English it came from. */
+  en: string;
 }
 
-// ---------- numbers: a cat has four paws, so Nya counts in base 4 ----------
-// Each quaternary digit (0-3) is one paw holding 0-3 toe-beans. Spoken digits:
-export const NUM_DIGIT = ['pim', 'wun', 'nyu', 'pri']; // 0 1 2 3
-// base-4 digits of n, most-significant first (for both the word and the paws)
-export function numberToBase4(n) {
-  n = Math.abs(Math.trunc(Number(n) || 0));
-  if (n === 0) return [0];
-  const d = [];
-  while (n > 0) { d.unshift(n % 4); n = Math.floor(n / 4); }
-  return d;
-}
-// Spoken Nya numeral: the base-4 digits joined with hyphens, e.g. 6 -> "wun-nyu".
-export function numberToNya(n) {
-  return numberToBase4(n).map((d) => NUM_DIGIT[d]).join('-');
-}
-
-// Closed-class function words are irregular (as in every language): kept stable
-// and arbitrary. Content words instead compose from their radicals (above).
-const FUNCTION_KEYS = new Set([
-  'i', 'me', 'my', 'mine', 'we', 'us', 'our', 'ours', 'you', 'your', 'yours',
-  'the', 'this', 'that', 'these', 'those',
-  'and', 'or', 'but', 'of', 'in', 'on', 'to', 'with', 'for', 'from', 'at', 'by', 'as', 'about',
-  'is', 'are', 'am', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'do', 'does', 'will',
-  'not', 'no', 'yes', 'can', 'where', 'how', 'what', 'who', 'why', 'when',
-  'hello', 'hi', 'let'
-]);
-// A couple of iconic content words stay irregular for charm (documented).
-const IRREGULAR = { cat: 'mau' };
-
-// articles that are simply dropped (Nya has no indefinite article)
-const DROP = new Set(['a', 'an']);
-
-// ---------- phonetic fallback (for words not in the lexicon) ----------
-const ONSETS = ['', 'n', 'm', 'p', 'r', 'w', 'y', 'ny', 'mr', 'pr', 'mi', 'mu'];
-const NUCLEI = ['a', 'i', 'u', 'e', 'o'];
-const CODAS = ['', '', '', 'n', 'r'];
-
-function hashWord(w) {
-  let h = 2166136261;
-  for (let i = 0; i < w.length; i++) {
-    h ^= w.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
+// ---------- the dictionary ----------
+export interface LexiconFile { n: Record<string, string>; v: Record<string, string>; q: Record<string, string>; a: Record<string, string>; own: string }
+const WORDS = new Map<string, Entry>();
+const GLOSS = new Map<string, string>(); // 'waro n' -> 'river'
+const OWN = new Set<string>();
+/** Add a dictionary (public/nya-lexicon.json). Words that are already known are kept. */
+export function mergeLexicon(extra?: Partial<LexiconFile> | null) {
+  if (!extra) return;
+  for (const p of ['n', 'v', 'q', 'a'] as const) for (const stem in extra[p] ?? {}) {
+    const list = extra[p]![stem].split(' ');
+    if (p !== 'a' && !GLOSS.has(stem + ' ' + p)) GLOSS.set(stem + ' ' + p, list[0].replace(/-/g, ' '));
+    for (const w of list) { let e = WORDS.get(w); if (!e) WORDS.set(w, (e = {})); e[p] ??= stem; }
   }
-  return h >>> 0;
+  for (const s of (extra.own ?? '').split(' ')) if (s) OWN.add(s);
+  reader.clear(); derived.clear();
+}
+export const lookup = (w: string) => WORDS.get(w.toLowerCase());
+export const glossOf = (stem: string, pos: Pos) => GLOSS.get(stem + ' ' + pos);
+export const ownsBare = (stem: string) => OWN.has(stem);
+export const stems = () => [...GLOSS.keys()];
+
+// ---------- sound ----------
+const ROOT = /mau|[mnprwy][aiueo]/g;
+export const rootsOf = (stem: string) => stem.match(ROOT) ?? [];
+export const classOf = (stem: string): Class => { const r = rootsOf(stem); return ROOTS[r[r.length - 1]]?.cls ?? 'dot'; };
+const UP: Record<string, string> = { a: 'á', i: 'í', u: 'ú', e: 'é', o: 'ó' }, DOWN: Record<string, string> = { a: 'à', i: 'ì', u: 'ù', e: 'è', o: 'ò' };
+/** The last root carries the pitch: level for a thing, rising for a deed, falling for a quality. */
+export function pitch(stem: string, pos: Pos, more = false, long = false) {
+  const r = [...rootsOf(stem)]; let last = r.pop() ?? '';
+  const plain = last;
+  if (pos !== 'n') last = last.replace(/[aiueo]/, (v) => (pos === 'v' ? UP : DOWN)[v]);
+  if (long) last += plain.slice(-1);
+  return r.join('') + (more ? plain : '') + last;
+}
+/** Endings are simply added. An apostrophe goes in where two letters would be read as one sound. */
+export function glue(head: string, ends: string[], hyphen = false) {
+  let s = head;
+  for (const e of ends) { if (hyphen) s += '-'; else if ((/n$/.test(s) && e[0] === 'y') || (/m$/.test(s) && e[0] === 'r')) s += "'"; s += e; hyphen = false; }
+  return s;
+}
+// A name keeps its own sound as far as a cat's mouth allows: no s, no k, no t.
+const EAR: [RegExp, string][] = [
+  [/ph/g, 'p'], [/th/g, 'r'], [/[sc]h|tch|dg/g, 'y'], [/ck|qu?/g, 'w'], [/ng/g, 'n'], [/gh/g, ''], [/x/g, 'wy'], [/[bfv]/g, 'p'], [/[dtl]/g, 'r'], [/[kgc]/g, 'w'], [/[szj]/g, 'y'], [/h/g, ''], [/[^aiueomnprwy]/g, '']
+];
+export function loan(name: string) {
+  return name.split(/[\s-]+/).map((part) => {
+    let s = part.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/æ/g, 'e').replace(/ß/g, 's').replace(/ł/g, 'l').replace(/ð|þ/g, 'd').replace(/y(?![aiueo])/g, 'i').replace(/w(?![aiueo])/g, 'u');
+    for (const [a, b] of EAR) s = s.replace(a, b);
+    let out = '';
+    for (let i = 0; i < s.length && out.length < 14; ) {
+      const c = /[mnprwy]/.test(s[i]) ? s[i++] : ''; if (c) while (s[i] === c) i++;
+      if (/[aiueo]/.test(s[i] ?? '')) { const v = s[i++]; while (/[aiueo]/.test(s[i] ?? '')) i++; out += (c || (out ? 'w' : '')) + v; if (/[nmr]/.test(s[i] ?? '') && !/[aiueo]/.test(s[i + 1] ?? '')) { out += s[i] === 'm' ? 'n' : s[i]; i++; } } else if (c && i < s.length) out += c + 'u'; else if (c && out && /[aiueo]$/.test(out) && c === 'r') out += 'r'; else if (c && !out) out += c + 'u';
+    }
+    return out ? out[0].toUpperCase() + out.slice(1) : '';
+  }).filter(Boolean).join(' ');
 }
 
-export function fallbackWord(word) {
-  const n = word.length <= 2 ? 1 : word.length <= 5 ? 2 : 3;
-  let h = hashWord(word);
-  let out = '';
-  for (let i = 0; i < n; i++) {
-    out += ONSETS[h % ONSETS.length]; h = Math.floor(h / 7) + 101;
-    out += NUCLEI[h % NUCLEI.length]; h = Math.floor(h / 7) + 211;
-    out += CODAS[h % CODAS.length]; h = Math.floor(h / 7) + 307;
-  }
-  return out || 'nya';
+// ---------- counting in fours ----------
+export function numberToBase4(n: number): number[] { n = Math.abs(Math.trunc(n)) || 0; const d: number[] = []; do { d.unshift(n % 4); n = Math.floor(n / 4); } while (n > 0); return d; }
+/** 6 is a paw and two: pra-nyu. A smaller number in front multiplies, one behind adds. */
+export function numberToNya(n: number): string {
+  if (!Number.isFinite(n)) return DIGITS[0];
+  if (!Number.isInteger(n)) { const [a, b] = String(Math.abs(n)).split('.'); return numberToNya(Number(a)) + '-yin-' + numberToNya(Number(b)); }
+  n = Math.abs(n); if (n < 4) return DIGITS[n];
+  const [size, name] = UNITS.find(([s]) => n >= s)!; const k = Math.floor(n / size), r = n % size;
+  return (k > 1 ? numberToNya(k) + '-' : '') + name + (r ? '-' + numberToNya(r) : '');
+}
+export function nyaToNumber(s: string): number | null {
+  if (s.includes('-yin-')) { const [a, b] = s.split('-yin-').map(nyaToNumber); return a === null || b === null ? null : Number(a + '.' + b); }
+  const p = s.split('-');
+  const val = (from: number, to: number): number => {
+    if (to <= from) return 0; if (to - from === 1 && DIGITS.includes(p[from])) return DIGITS.indexOf(p[from]);
+    let bi = -1, bs = 0; for (let i = from; i < to; i++) { const u = UNITS.find((x) => x[1] === p[i]); if (!u && !DIGITS.includes(p[i])) return NaN; if (u && u[0] > bs) { bs = u[0]; bi = i; } }
+    return bi < 0 ? NaN : (bi === from ? 1 : val(from, bi)) * bs + val(bi + 1, to);
+  };
+  const v = val(0, p.length); return Number.isNaN(v) ? null : v;
 }
 
-const PLURAL = 'mi';
-const cap = (w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w);
-
-// Translate one already-lowercased word to its Nya form (no caps handling).
-// Priority: drop articles -> function words (irregular, stable) -> iconic
-// irregulars -> content words composed from their meaning (transparent) ->
-// curated/merged lexicon -> simple plural -> phonetic fallback.
-export function word(w) {
-  if (DROP.has(w)) return '';
-  if (FUNCTION_KEYS.has(w) && LEXICON[w] !== undefined) return LEXICON[w];
-  if (IRREGULAR[w]) return IRREGULAR[w];
-  if (CONCEPTS[w]) return composeSound(CONCEPTS[w]);
-  if (LEXICON[w] !== undefined) return LEXICON[w];
-  // simple plural: trailing -s on a known singular -> base + -mi
-  if (w.length > 2 && w.endsWith('s')) {
-    const base = w.slice(0, -1);
-    if (CONCEPTS[base]) return composeSound(CONCEPTS[base]) + PLURAL;
-    if (LEXICON[base] !== undefined) return LEXICON[base] + PLURAL;
-    if (DROP.has(base)) return '';
-  }
-  return fallbackWord(w);
+// ---------- new words from old ones ----------
+const PRE: [RegExp, string][] = [[/^(?:un|in|im|il|ir|dis|non)(?=...)/, 'ni'], [/^re(?=...)/, 'pe'], [/^(?:micro|mini)(?=...)/, 'pi'], [/^(?:super|mega|over)(?=...)/, 'wo'], [/^multi(?=...)/, 'mu'], [/^(?:under|sub)(?=...)/, 'mo'], [/^(?:inter|co)(?=...)/, 'we'], [/^bio(?=...)/, 'nu'], [/^geo(?=...)/, 'ru'], [/^hydro(?=...)/, 'wa'], [/^tele(?=...)/, 'ra'], [/^photo(?=...)/, 'ri'], [/^self(?=...)/, 'mi']];
+const derived = new Map<string, { stem: string; pos: Pos | 'a' } | null>();
+export function derive(w: string): { stem: string; pos: Pos | 'a' } | null {
+  let r = derived.get(w); if (r !== undefined) return r;
+  r = derive0(w, 0); if (r && rootsOf(r.stem).length > 5) r = null; derived.set(w, r); return r;
 }
-
-// ---------- morphology: productive derivation + grammatical features ----------
-// Nya is built from roots + a few regular affixes. A derivational affix is
-// applied only when stripping the English affix leaves a KNOWN root, so derived
-// words stay decipherable (root + affix), not random. Inflection (plural, tense,
-// mood, question, emphasis) is returned as FEATURES; tense and mood are shown in
-// the WRITTEN cat (its tail / eyes), not spoken, the way a cat shows mood.
-const AFFIX = {
-  agent: 'nyo',   // -er / -or / -ist : one who
-  abstract: 'wa', // -ness / -tion / -ity : a state or quality
-  adverb: 'li',   // -ly
-  full: 'wim',    // -ful : with
-  without: 'nim', // -less : not
-  able: 'kan',    // -able / -ible : can
-  like: 'na',     // -ish / -like / -y
-  neg: 'ni',      // un- / in- / dis- / non- : opposite (prefix)
-  redo: 'wi'      // re- : again (prefix)
-};
-const isRoot = (w) => LEXICON[w] !== undefined || CONCEPTS[w] !== undefined;
-function firstRoot(stem) {
-  const c = [stem, stem + 'e'];
-  if (/([bdgklmnprt])\1$/.test(stem)) c.push(stem.slice(0, -1)); // running -> run
-  if (stem.endsWith('i')) c.push(stem.slice(0, -1) + 'y');       // studi -> study
-  for (const x of c) if (isRoot(x)) return x;
+function derive0(w: string, depth: number): { stem: string; pos: Pos | 'a' } | null {
+  const e = WORDS.get(w); if (depth && e) { const p = e.q ? 'q' : e.v ? 'v' : e.n ? 'n' : 'a'; return { stem: (e[p] ?? e.a)!, pos: p }; }
+  if (depth > 2 || w.length < 4) return null;
+  const forms = (x: string) => [x, x + 'e', x.replace(/i$/, 'y'), x.replace(/(.)\1$/, '$1'), x.replace(/bil$/, 'ble')];
+  const get = (x: string, ...ps: Pos[]) => { for (const f of forms(x)) { const y = WORDS.get(f); if (y) for (const p of ps) if (y[p]) return y[p]!; } return null; };
+  let m: RegExpMatchArray | null, s: string | null;
+  if ((m = w.match(/^(.{3,})ly$/)) && (s = get(m[1], 'q') ?? get(m[1].replace(/i$/, 'y'), 'q'))) return { stem: s, pos: 'a' };
+  if ((m = w.match(/^(.{3,})(?:less)$/)) && (s = get(m[1], 'n', 'v'))) return { stem: 'ni' + s, pos: 'q' };
+  if ((m = w.match(/^(.{3,})(?:able|ible)$/)) && (s = get(m[1], 'v'))) return { stem: s + 'no', pos: 'q' };
+  if ((m = w.match(/^(.{3,})(?:ness|ity|ment|ation|ition|tion|ion|sion|ance|ence|ship|hood|al|age|ure|dom)$/)) && (s = get(m[1], 'q', 'v', 'n'))) return { stem: s, pos: 'n' };
+  if ((m = w.match(/^(.{3,})(?:er|or|ist|ian|ant|ent|eer)$/)) && (s = get(m[1], 'v', 'n'))) return { stem: s + (s.endsWith('mau') ? '' : 'mau'), pos: 'n' };
+  if ((m = w.match(/^(.{3,})(?:ful|ous|ic|ical|ive|ish|y|al|ary|ern|en|some|like)$/)) && (s = get(m[1], 'n', 'v', 'q'))) return { stem: s, pos: 'q' };
+  for (const [re, root] of PRE) if (re.test(w)) { const x = derive0(w.replace(re, '').replace(/^-/, ''), depth + 1); if (x && x.stem) return { stem: root + x.stem, pos: x.pos }; }
+  for (let i = w.length - 3; i >= 3; i--) { const a = WORDS.get(w.slice(0, i)), b = WORDS.get(w.slice(i)); const x = a && (a.n ?? a.q ?? a.v), y = b && (b.n ?? b.v ?? b.q); if (x && y) return { stem: x + y, pos: b!.n ? 'n' : b!.v ? 'v' : 'q' }; }
   return null;
 }
+const reader = new Reader((w) => WORDS.get(w), derive);
 
-// Analyse one English word -> { nya, features }.
-export function analyze(token) {
-  let w = String(token).toLowerCase();
-  const feat = {};
-  if (DROP.has(w)) return { nya: '', features: feat };
-  if (isRoot(w)) return { nya: word(w), features: feat };
-
-  let pre = '', suf = '', m;
-  // prefixes (opposite / again) : only if the remainder is a known root
-  if ((m = w.match(/^(?:un|in|im|il|ir|dis|non)(.+)$/)) && isRoot(m[1])) { feat.neg = true; pre = AFFIX.neg; w = m[1]; }
-  else if ((m = w.match(/^re(.+)$/)) && isRoot(m[1])) { feat.redo = true; pre = AFFIX.redo; w = m[1]; }
-
-  // inflection: plural, then tense (root must resolve)
-  let r;
-  if (/(?:ies|es|s)$/.test(w) && !/(?:ss|us|is)$/.test(w) && (r = firstRoot(w.replace(/ies$/, 'y').replace(/es$/, '').replace(/s$/, '')))) {
-    feat.plural = true; suf = PLURAL + suf; w = r;
-  } else if ((m = w.match(/^(.+?)ing$/)) && (r = firstRoot(m[1]))) { feat.tense = 'ongoing'; w = r; }
-  else if ((m = w.match(/^(.+?)ed$/)) && (r = firstRoot(m[1]))) { feat.tense = 'past'; w = r; }
-
-  // one derivational suffix (only if we still don't have a root)
-  if (!isRoot(w)) {
-    const rules = [
-      [/^(.+?)(?:ness|ity|tion|sion|ment|ance|ence)$/, 'abstract'],
-      [/^(.+?)(?:er|or)$/, 'agent'],
-      [/^(.+?)ly$/, 'adverb'],
-      [/^(.+?)ful$/, 'full'],
-      [/^(.+?)less$/, 'without'],
-      [/^(.+?)(?:able|ible)$/, 'able'],
-      [/^(.+?)(?:ish|like)$/, 'like']
-    ];
-    for (const [re, key] of rules) {
-      const mm = w.match(re);
-      if (mm && (r = firstRoot(mm[1]))) { suf = AFFIX[key] + suf; if (key === 'agent') feat.agent = true; if (key === 'adverb') feat.adverb = true; w = r; break; }
-    }
-  }
-
-  const base = word(w);
-  return { nya: pre + base + suf, features: feat };
+// ---------- building words ----------
+/** The order of verb endings, whatever the order in English. */
+export const VERB_ORDER = ['mar', 'mir', 'wer', 'pur', 'wur', 'war', 'pir', 'wir', 'ner', 'nor', 'wor', 'per', 'por', 'rar', 'mur', 'ror', 'yor', 'mor', 'yar', 'nir', 'rur', 'yer', 'par', 'yur', 'nar', 'yir', 'rer'];
+const ASPECT = new Set(['ror', 'yor', 'mor', 'yar']);
+const rank = (e: string) => VERB_ORDER.indexOf(e);
+export const make = (stem: string, pos: Pos, ends: string[] = [], en = '', o: { more?: boolean; long?: boolean } = {}): NyaWord =>
+  ({ kind: 'word', roots: rootsOf(stem), pos, ends, en, more: o.more, long: o.long, text: glue(pitch(stem, pos, o.more, o.long), ends) });
+const point = (base: string, ends: string[] = [], en = '', being = false): NyaWord => ({ kind: 'point', base, roots: being ? ['mau'] : [], ends, en, text: glue(base + (being ? 'mau' : ''), ends) });
+const joint = (base: string, en = ''): NyaWord => ({ kind: 'joint', base, roots: [], ends: [], en, text: base });
+const named = (en: string, ends: string[] = []): NyaWord => ({ kind: 'name', roots: [], ends, en, text: glue(loan(en) || 'Nya', ends, true) });
+const count = (n: number, ends: string[] = [], en = String(n)): NyaWord => ({ kind: 'num', num: n, roots: [], ends, en, text: glue(numberToNya(n), ends, ends.length > 0) });
+const last = (sense: string, force: string): NyaWord => ({ kind: 'end', sense, force, roots: [], ends: [], en: '', text: 'ny' + sense + force });
+const punct = (text: string): NyaWord => ({ kind: 'punct', text, roots: [], ends: [], en: text });
+/** A word written in the grammar's own syllables: 'mripon', 'mrupon wun', 'womu pon'. */
+function small(s: string, more: string[] = [], en = ''): NyaWord {
+  if (s === 'womu pon') return make('womupo', 'n', ['pon', ...more], en || 'everywhere');
+  const m = s.replace(' ', '').match(/^(mr[iueao])(mau)?(.*)$/)!;
+  return point(m[1], [...(m[3].match(/[mnprwy][aiueo][nrm]|pri|nyu/g) ?? []), ...more], en, !!m[2]);
 }
 
-// ---------- syntax: Nya has its OWN word order (it is not relexified English) ----------
-// Nya is verb-final (SOV) and uses postpositive case particles, so the structure
-// does not follow the English source. A simple sentence becomes:
-//     Subject -re   [oblique phrases]   Object -o   Verb   nya.
-// "I study water in rivers" -> "mi re waro ni wa o puwa nya."
-//   (i SUBJ  rivers in  water OBJ  study PURR)
-// Prepositions become POSTpositions; articles drop; adjectives keep their place.
-// Fragments with no verb (most UI labels, names) fall back to analytic order.
-export const PARTICLE = { subj: 're', obj: 'o' };
-const ARTICLE = new Set(['a', 'an', 'the']);
-const PRONOUN = new Set(['i', 'me', 'we', 'us', 'you', 'he', 'she', 'it', 'they', 'them']);
-const COPULA = new Set(['is', 'are', 'am', 'was', 'were', 'be', 'been']);
-const AUX = new Set(['will', 'would', 'can', 'could', 'shall', 'should', 'may', 'might', 'must', 'do', 'does', 'did', 'have', 'has', 'had', 'is', 'are', 'am', 'was', 'were', 'be', 'been']);
-const PREP = new Set(['in', 'on', 'at', 'to', 'from', 'with', 'for', 'of', 'by', 'about', 'into', 'onto', 'under', 'over', 'through', 'across', 'near', 'around']);
-const NEGW = new Set(['not', 'no', 'never', "don't", "doesn't", "didn't", "won't", "cannot", "can't", "isn't", "aren't"]);
-const VERBS = new Set(('be have do say go get make know think take see come want look use find give tell work call try ask need feel become leave put mean keep let begin seem help talk turn start show hear play run move like live believe hold bring happen write provide sit stand lose pay meet include continue set learn change lead understand watch follow stop create speak read allow add spend grow open walk win offer remember love consider appear buy wait serve die send build stay fall cut reach kill remain study research explore graduate collaborate photograph view download hover pick carry teach eat drink sleep fly swim jump sing dance cook wash draw paint flow rain shine sail hunt gather share protect heal break fix wander rest forget seek search choose select sell fight hope dream wake listen').split(' '));
+interface Ctx { it: Class; prey?: Class }
+const alive = (np?: NP): boolean => !!np && (!!np.pro ? np.pro !== 'it' && !/^mr[iueao]($|w|p|m(?!au))/.test(np.pro) : np.wh ? np.wh === 'who' || (np.wh === 'which' && !!np.lex?.stem && classOf(np.lex.stem) === 'live') : !!np.lex && (np.lex.stem ? classOf(np.lex.stem) === 'live' : /^[A-Z]/.test(np.lex.loan ?? '')));
 
-function verbRoot(lw) {
-  if (VERBS.has(lw)) return lw;
-  for (const suf of ['ing', 'ed', 'es', 's']) {
-    if (lw.endsWith(suf)) { const b = lw.slice(0, -suf.length); if (VERBS.has(b) || VERBS.has(b + 'e')) return b; }
-  }
-  if (lw.endsWith('ies') && VERBS.has(lw.slice(0, -3) + 'y')) return lw.slice(0, -3) + 'y';
-  const m = lw.match(/^(re|un|over|under)(.+)/);
-  if (m) { const r = verbRoot(m[2]); if (r) return m[1] + r; }
-  return null;
-}
-const isVerb = (w) => !!verbRoot(String(w).toLowerCase());
-
-// build one content token (sound + features + meaning radicals) from an English word
-function contentToken(en, extra) {
-  const a = analyze(en);
-  return { nya: a.nya, features: extra ? { ...a.features, ...extra } : a.features, radicals: radicalsFor(en), en };
-}
-const partToken = (p) => ({ nya: p, features: {}, radicals: [], en: '', role: 'particle' });
-
-// translate a noun-phrase span into ordered tokens (drop articles)
-function npTokens(span) {
-  const out = [];
-  for (const w of span) {
-    if (ARTICLE.has(w.toLowerCase())) continue;
-    const t = contentToken(w);
-    if (t.nya) out.push(t);
-  }
+function modifier(m: Mod, ends: string[], x: Ctx): NyaWord[] {
+  if (m.kind === 'part') return clause(m.clause!, ['nar'], x);
+  if (m.kind === 'num') return [count(m.num!, ['non'], String(m.num))];
+  if (m.kind === 'name' || (m.lex && !m.lex.stem)) return [named(m.lex?.loan ?? m.lex?.w ?? '', ends)];
+  if (m.kind === 'n') return [make(m.lex!.stem!, 'n', ends, m.lex!.w)];
+  const out: NyaWord[] = [];
+  if (m.deg === 'most') out.push(make('womu', 'n', ['win'], 'than all'));
+  if (m.deg === 'how') out.push(point('mru', ['yen'], 'how'));
+  out.push(make(m.lex!.stem!, 'q', m.too ? ['war', ...ends] : ends, m.lex!.w, { more: m.deg === 'more' || m.deg === 'most', long: m.very }));
   return out;
 }
 
-// split the post-verb span into a direct object + oblique (postpositional) phrases
-function splitObject(rest) {
-  const dobj = []; const obliques = []; let i = 0;
-  while (i < rest.length && !PREP.has(rest[i].toLowerCase())) { dobj.push(rest[i]); i++; }
-  while (i < rest.length) {
-    const prep = rest[i].toLowerCase(); i++;
-    const npw = [];
-    while (i < rest.length && !PREP.has(rest[i].toLowerCase())) { npw.push(rest[i]); i++; }
-    const t = npTokens(npw);
-    if (t.length) { t.push(partToken(word(prep) || prep)); obliques.push(t); } // noun ... PREP (postposition)
+// Everything that belongs to a noun comes before it: the clause, the owner, the rest, the noun.
+function noun(np: NP, ends: string[], x: Ctx): NyaWord[] {
+  if (np.and?.length) {
+    const all = [np, ...np.and.map((a) => a.np)], or = np.and.some((a) => a.or);
+    return all.flatMap((n, i) => noun({ ...n, and: undefined }, i < all.length - 1 ? [or ? 'yin' : 'wen'] : ends, x));
   }
-  return { dobj, obliques };
-}
-
-// parse a clause (list of English words) into Nya-ordered tokens
-function parseClause(words) {
-  let vi = -1;
-  for (let i = 0; i < words.length; i++) {
-    const lw = words[i].toLowerCase();
-    if (ARTICLE.has(lw) || PREP.has(lw) || PRONOUN.has(lw) || COPULA.has(lw) || AUX.has(lw)) continue;
-    if (isVerb(words[i])) { vi = i; break; }
+  if (np.box) return clause(np.box, [np.quote ? 'par' : 'yur', ...ends], x);
+  const out: NyaWord[] = [];
+  if (np.rel) out.push(...clause(np.rel.clause, ['nar'], x));
+  const stem = np.lex?.stem;
+  if (np.poss) out.push(...noun(np.poss, stem && OWN.has(stem) ? [] : ['non'], x));
+  for (const g of np.gen) out.push(...noun(g.np, [...g.c.split(' ').filter(Boolean), 'non'], x));
+  if (np.wh === 'which' && (np as NP & { howmany?: boolean }).howmany) out.push(point('mru', ['mun'], 'how many'));
+  else if (np.wh === 'which') out.push(point('mru', [], 'which'));
+  if (np.dem && (np.lex || np.num !== undefined)) out.push(point(np.dem, [], np.dem));
+  for (const m of np.mods) if (np.lex || np.num !== undefined || m !== np.mods[np.mods.length - 1]) out.push(...modifier(m, [], x));
+  if (np.raw) { out.push({ kind: 'raw', text: np.raw, roots: [], ends, en: np.raw }); if (ends.length) out[out.length - 1].text += '-' + glue('', ends); return out; }
+  if (np.pro) {
+    let p = np.pro;
+    if (p.endsWith('*')) { out.push(p.startsWith('mrumau') ? make('womu', 'q', [], 'every') : make('womu', 'n', ends, 'everything')); if (p.startsWith('mrumau')) out.push(make('mau', 'n', ends, 'everyone')); return out; }
+    if (/^mr/.test(p)) { out.push(small(p, ends, np.src)); return out; }
+    if (p === 'self') p = 'mi'; if (p === 'each') return out;
+    const pl = p.endsWith('mun'); if (pl) p = p.slice(0, -3);
+    if (p === 'it') p = CLASSES[x.it].pro;
+    out.push(make(p, 'n', pl ? ['mun', ...ends] : ends, np.src)); return out;
   }
-  // copula clause "X is Y" -> "X Y" (predication, no copula); adjective/noun follows subject
-  const ci = words.findIndex((w) => COPULA.has(w.toLowerCase()));
-  if (vi === -1 && ci !== -1) return [...npTokens(words.slice(0, ci)), ...npTokens(words.slice(ci + 1))];
-  if (vi === -1) return npTokens(words); // no verb: analytic NP order
-  const neg = words.some((w) => NEGW.has(w.toLowerCase()));
-  const subj = words.slice(0, vi).filter((w) => !AUX.has(w.toLowerCase()));
-  const { dobj, obliques } = splitObject(words.slice(vi + 1));
-  const out = [];
-  const s = npTokens(subj);
-  if (s.length) { out.push(...s, partToken(PARTICLE.subj)); }
-  for (const ob of obliques) out.push(...ob);
-  const o = npTokens(dobj);
-  if (o.length) { out.push(...o, partToken(PARTICLE.obj)); }
-  out.push(contentToken(words[vi], neg ? { neg: true } : null));
+  if (np.wh === 'who') { out.push(point('mru', ends, 'who', true)); return out; }
+  if (np.wh === 'what') { out.push((np as NP & { howmany?: boolean }).howmany ? point('mru', ['mun', ...ends], 'how much') : point('mru', ends, 'what')); return out; }
+  if (np.num !== undefined && np.lex) out.push(count(np.num));
+  if (!np.lex) {
+    if (np.num !== undefined) out.push(count(np.num, ends, np.src));
+    else if (np.dem) out.push(point(np.dem, ends, np.src));
+    else if (np.count !== undefined) out.push(point('mru', [DIGITS[np.count], ...ends], np.src));
+    else if (np.mods.length) out.push(...modifier(np.mods[np.mods.length - 1], ends, x)); // "the young"
+    else if (np.poss && out.length) { const o = out[out.length - 1]; o.ends = [...(o.ends.includes('non') ? o.ends : [...o.ends, 'non']), ...ends]; o.text = o.kind === 'word' ? glue(pitch(o.roots.join(''), 'n'), o.ends) : o.text; }
+    else if (np.some) out.push(point('mru', ['wan', ...ends], np.src));
+    return out;
+  }
+  const own = [...(np.dim ? ['pin'] : []), ...(np.count !== undefined ? [DIGITS[np.count]] : np.plural && np.num === undefined ? ['mun'] : []), ...(np.hon ? ['won'] : []), ...(np.some ? ['wan'] : []), ...ends];
+  out.push(stem ? make(stem, 'n', own, np.lex.w) : named(np.lex.loan ?? np.lex.w, own));
   return out;
 }
 
-// Tokenise free text into Nya-ordered tokens. Shared by translate() and the cat
-// renderer so the romanized line and the sigils are always the same order.
-// Token kinds: {nya,features,radicals,en} | {num} | {punct} | {purr,q,excl}
-export function toNyaTokens(text) {
-  const out = [];
-  const sentences = String(text).split(/([.!?]+)/);
-  for (const seg of sentences) {
-    if (/^[.!?]+$/.test(seg)) { out.push({ purr: true, q: seg.includes('?'), excl: seg.includes('!') }, { punct: seg }); continue; }
-    if (!seg.trim()) { if (seg) out.push({ punct: seg }); continue; }
-    const words = seg.match(/[A-Za-z']+/g) || [];
-    const hasClause = words.some(isVerb) || words.some((w) => COPULA.has(w.toLowerCase()));
-    if (hasClause && !/[0-9]/.test(seg)) {
-      out.push(...parseClause(words));
-    } else {
-      for (const t of seg.match(/[A-Za-z']+|[0-9]+|[,;:]/g) || []) {
-        if (/^[0-9]+$/.test(t)) out.push({ num: t });
-        else if (/[,;:]/.test(t)) out.push({ punct: t });
-        else { const tk = contentToken(t); if (tk.nya) out.push(tk); }
-      }
-    }
+const caseOf = (o: Obl) => o.c.split(' ').filter(Boolean);
+const timely = (o: Obl) => (o.clause ? 0 : o.word ? (/pen/.test(o.word) ? 1 : 2) : /pen/.test(o.c) ? 1 : 2);
+
+/** One clause: scene, prey, cat, pounce. `link` is what ties it to whatever comes next. */
+function clause(c: Clause, link: string[], x: Ctx): NyaWord[] {
+  const out: NyaWord[] = [];
+  if (c.next) { // did this and then did that
+    const n = c.next, shared = n.ends.filter((e) => ASPECT.has(e));
+    const first: Clause = { ...c, next: undefined, ends: c.ends.filter((e) => !(shared.includes(e) && ASPECT.has(e))) };
+    out.push(...clause(first, n.join === 'or' ? ['yur', 'yin'] : ['rer'], x));
+    out.push(...clause({ ...n, ev: n.ev ?? c.ev, imp: n.imp ?? c.imp, soft: n.soft ?? c.soft }, link, x)); return out;
   }
+  for (const w of c.interj ?? []) {
+    if (w === 'no') out.push(make('ni', 'q', [], 'no'));
+    if (w === 'thanks') out.push(make('yonepa', 'v', [], 'thank'), joint('pru', 'thanks'));
+    if (w === 'hello') out.push(joint('pru', 'hello'));
+    if (w === 'bye') out.push(make('ra', 'v', [], 'leave'), joint('pru', 'goodbye'));
+    if (w === 'ok') out.push(make('ne', 'q', [], 'good'));
+  }
+  if (c.join === 'but') out.push(joint('pro', 'but'));
+  // its own tail: mì reme. English "its" leaves open whose it is; a cat means its own.
+  const third = c.subj && !/^(mi|pami)/.test(c.subj.pro ?? '') && !c.subj.wh;
+  const own = (np?: NP): void => { if (!np) return; const p = np.poss; if (third && p?.pro && /^(rami|it|ramimun)$/.test(p.pro) && !p.lex) { np.poss = undefined; np.mods = [{ kind: 'q', lex: { stem: 'mi', w: 'own' } }, ...np.mods]; } for (const a of np.and ?? []) own(a.np); };
+  own(c.obj); for (const o of c.obl) { own(o.np); if (o.c === 'wen' && o.np && !o.np.and && c.verb && !alive(o.np)) o.c = 'men'; }
+  const says = c.verb || c.q || c.pred || c.place;
+  for (const l of c.loose) { out.push(...noun(l, [], x)); if (c.topic) { out.push(joint('pre', 'as for')); if (alive(l)) x.it = 'live'; else if (l.lex?.stem) x.it = classOf(l.lex.stem); } }
+  // ---- the scene
+  const by = c.obl.find((o) => o.c === 'by');
+  const scene = c.obl.filter((o) => o !== by).map((o, i) => ({ o, i })).sort((a, b) => timely(a.o) - timely(b.o) || a.i - b.i);
+  const place: NyaWord[] = [];
+  if (c.subj?.lex?.stem && scene.some(({ o }) => o.clause)) x.it = classOf(c.subj.lex.stem); // "it" in a clause up front looks ahead
+  for (const { o } of scene) {
+    if (o.clause) { const e = caseOf(o); place.push(...clause(o.clause, e[0] === 'yir' ? ['yir'] : e[0] === 'yur' ? ['yur'] : ['yur', ...e], x)); }
+    else if (o.word) place.push(small(o.word, [], ''));
+    else if (o.np) { if (o.ago) place.push(make('rape', 'q', [], 'ago')); place.push(...noun(o.np, caseOf(o), x)); }
+  }
+  if (!says) { // a heading, a label: no verb, so no hunt
+    const np = c.subj ?? c.obj;
+    if (np) { const e = scene.length && !c.obl.some((o) => o.clause || o.word); if (e) { for (const { o } of scene) out.push(...noun(o.np!, [...caseOf(o), 'non'], x)); } else out.push(...place); out.push(...noun(np, link.filter((l) => l[2] === 'n'), x)); }
+    else out.push(...place);
+    for (const a of c.adv) out.push(make(a.stem, 'q', ['yen'], a.w, { more: a.more }));
+    return out;
+  }
+  if (c.obj?.box && c.subj?.lex?.stem) x.it = classOf(c.subj.lex.stem);
+  if (c.obj?.box) out.push(...noun(c.obj, [], x)); // a box goes to the front, whatever is in it
+  out.push(...place);
+  // ---- the prey and the cat
+  let prey = c.obj, cat = c.obj || c.gap === 'obj' ? c.subj : undefined;
+  if (!prey && !cat) prey = c.subj;
+  if (c.passive) { prey = c.subj ?? c.obj; cat = by?.np; }
+  if (c.imp && c.subj && !c.obj) prey = c.subj;
+  const agent = (np: NP) => noun(np, [c.accident || !(np.pro === 'it' ? x.it === 'live' : alive(np)) ? 'ren' : 'min'], x);
+  const ends = [...c.ends]; if (c.neg && !(c.obj?.count === 0) && !ends.includes('nir')) ends.push('nir');
+  if (c.imp || c.soft) ends.push(c.soft ? 'yer' : 'rur');
+  const tail = [...new Set([...ends, ...link.filter((l) => l[2] === 'r')])].filter((e) => rank(e) >= 0).sort((a, b) => rank(a) - rank(b));
+  const cases = link.filter((l) => rank(l) < 0);
+  const next = x.it;
+  if (c.pred && !c.verb && !c.q) { // X is a Y: as for X, a Y
+    if (c.subj) out.push(...noun(c.subj, [], x), joint('pre', 'is'));
+    const p = noun(c.pred, [], x); const w = p[p.length - 1]; w.ends = [...w.ends, ...tail, ...cases]; w.text = retext(w); out.push(...p);
+    if (c.subj?.lex?.stem) x.it = classOf(c.subj.lex.stem);
+    return out;
+  }
+  if (prey && !(prey === c.obj && prey.box)) out.push(...noun(prey, [], x));
+  if (cat) out.push(...agent(cat));
+  if (c.than) out.push(...noun(c.than, ['win'], x));
+  for (const a of c.adv) if (a.stem) out.push(make(a.stem, 'q', ['yen'], a.w, { more: a.more }));
+  // ---- the pounce
+  if (c.q && !c.verb) {
+    const all = [...((c.q as Mod & { also?: Mod[] }).also ?? [])]; const list = [c.q, ...all];
+    list.forEach((m, i) => out.push(...modifier(m, i < list.length - 1 ? ['rer'] : [...tail, ...cases], x)));
+    if (list.length === 1 && c.q.too) { const w = out[out.length - 1]; w.text = retext(w); }
+  } else if (c.verb) {
+    if (c.q) out.push(...modifier(c.q, ['yen'], x));
+    if (c.verb.stem) out.push(make(c.verb.stem, 'v', [...tail, ...cases], c.verb.w)); else { const w = named(c.verb.loan ?? c.verb.w, [...tail, ...cases]); w.pos = 'v'; out.push(w); }
+  } else out.push(make('po', 'v', [...tail, ...cases], 'be there'));
+  x.it = prey?.lex?.stem ? classOf(prey.lex.stem) : prey?.box ? 'dot' : prey?.pro && prey.pro !== 'it' && prey.pro !== 'mi' && prey.pro !== 'pami' ? (alive(prey) ? 'live' : 'dot') : next;
   return out;
 }
-
-// Translate free English text into Nya (its own SOV order, with case particles
-// and a clause-final purr). Numbers and sentence punctuation are preserved.
-export function translate(text) {
-  if (!text) return text;
-  let s = '';
-  for (const t of toNyaTokens(text)) {
-    if (t.punct) { s = s.replace(/ $/, '') + t.punct + ' '; }
-    else if (t.purr) { s += 'nya '; }
-    else if (t.num != null) { s += numberToNya(t.num) + ' '; }
-    else if (t.nya) { s += t.nya + ' '; }
-  }
-  s = s.replace(/\s+([.,!?;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
-  return cap(s);
+function retext(w: NyaWord): string {
+  if (w.kind === 'word') return glue(pitch(w.roots.join(''), w.pos!, w.more, w.long), w.ends);
+  if (w.kind === 'point') return glue(w.base! + (w.roots.length ? 'mau' : ''), w.ends);
+  if (w.kind === 'name') return glue(loan(w.en) || 'Nya', w.ends, true);
+  if (w.kind === 'num') return glue(numberToNya(w.num!), w.ends, w.ends.length > 0);
+  return w.text;
 }
 
-// Merge an extra dictionary (e.g. the generated 3000-word lexicon) into the core.
-export function mergeLexicon(extra) {
-  if (extra) for (const k in extra) if (LEXICON[k] === undefined) LEXICON[k] = extra[k];
+/** English text -> Nya words, one sentence after another. */
+export function toNya(text: string): NyaWord[][] {
+  const x: Ctx = { it: 'dot' };
+  return reader.read(text).map((s) => {
+    const out: NyaWord[] = []; let ev = '', blink = false;
+    const real = s.clauses;
+    real.forEach((c, i) => {
+      const n = real[i + 1]; const pred = c.verb || c.q || c.pred || c.place;
+      const chain = n && pred && (n.verb || n.q || n.pred || n.place) && n.join !== 'but' && n.join !== 'or';
+      const w = clause(c, chain ? ['rer'] : [], x);
+      out.push(...w); if (n && w.length) out.push(punct(','));
+      if (c.ev) ev = c.ev; if (c.blink && !c.imp) blink = true;
+    });
+    while (out.length && out[out.length - 1].text === ',') out.pop();
+    if (blink) out.push(joint('pru', 'please'));
+    // Nothing but small words ("About", "In the"): say what can be said rather than nothing.
+    if (!out.length && s.raw) for (const w of s.raw.match(/[\p{L}\p{M}']+/gu) ?? []) { const c = CASES[w.toLowerCase()]; out.push(c ? make('mi', 'n', c.split(' '), w) : named(w)); }
+    const stop = /[.!?\u2026]/.test(s.end);
+    if (stop || ev) out.push(last(ev || 'a', s.end.includes('?') ? 'n' : s.end.includes('!') ? 'r' : ''));
+    if (s.end) out.push(punct(s.end));
+    return out;
+  });
 }
-
-export default { VERSION, LEXICON, ROOT_SOUND, composeSound, NUM_DIGIT, numberToBase4, numberToNya, translate, toNyaTokens, PARTICLE, word, analyze, fallbackWord, mergeLexicon };
+export const toNyaTokens = (text: string) => toNya(text).flat();
+export const spell = (words: NyaWord[]) => words.map((w) => w.text).join(' ').replace(/ ([.,!?;:\u2026]+)/g, '$1');
+export const translate = (text: string) => toNya(text).map(spell).join(' ');

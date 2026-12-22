@@ -1,0 +1,102 @@
+---
+// Type English, get cats. Press a cat to see what each part of it says.
+import { strip, lookHtml } from '../../scripts/nya-look';
+import { TRY } from '../../data/nya-examples';
+import { pick, type Lang } from '../../lib/site';
+import { nya, ZH } from './build';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang); const zh = lang === 'zh';
+const first = nya(TRY[0]); const on = 0;
+---
+<div class="tool" id="nya-tool" data-plain>
+  <div class="choices" role="group" aria-label={t('Direction', '方向')}>
+    <button type="button" class="choice" data-way="to" aria-pressed="true">{t('English to Nya', '英文到猫语')}</button>
+    <button type="button" class="choice" data-way="from" aria-pressed="false">{t('Nya to rough English', '猫语到英文（大概意思）')}</button>
+  </div>
+  <label class="sr" for="nya-in">{t('Text to translate', '要翻译的文字')}</label>
+  <textarea id="nya-in" class="serif" rows="2" maxlength="1200" spellcheck="false" autocomplete="off" autocapitalize="off" lang="en">{TRY[0]}</textarea>
+  <div class="try" id="nya-try"><span class="small">{t('Or try', '也可以试试')}</span>{TRY.slice(1).map((e) => <button type="button" class="link" lang="en">{e}</button>)}</div>
+
+  <div id="nya-out" class="nya-strip press" role="group" aria-label={t('The sentence in Nya, one button to a word', '猫语的句子，一个词一个按钮')} set:html={strip(first.words, zh ? ZH : null, 76, true, on)} />
+  <p id="nya-en" class="serif" lang="en" hidden></p>
+  <p id="nya-bad" class="small" hidden></p>
+  <p id="nya-text" class="sr" lang="x-nya" aria-live="polite">{first.text}</p>
+
+  <div class="detail">
+    <div id="nya-big" class="nya-big" aria-hidden="true" set:html={strip([first.words[on]], null, 168).match(/<svg[\s\S]*?<\/svg>/)![0]} />
+    <div>
+      <h2 id="nya-word" lang="x-nya">{first.words[on].text}</h2>
+      <ul id="nya-look" class="nya-look" set:html={lookHtml(first.words[on], zh)} />
+    </div>
+  </div>
+  <div class="acts">
+    <button type="button" class="btn" id="nya-say">{t('Hear it', '念出来')}</button>
+    <button type="button" class="btn" id="nya-copy">{t('Copy the Nya', '复制猫语')}</button>
+  </div>
+</div>
+
+<script>
+  import { ready, zhGloss, isZh as zh } from '../../scripts/nya-load';
+  import { toNya, spell, type NyaWord } from '../../scripts/nyalang';
+  import { parseNya, toEnglish } from '../../scripts/nya-read';
+  import { catSvg } from '../../scripts/nya-script';
+  import { strip, lookHtml } from '../../scripts/nya-look';
+  import { say, canSay } from '../../scripts/nya-voice';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById('nya-' + id) as T;
+  const t = (en: string, cn: string) => (zh ? cn : en);
+  const box = $<HTMLTextAreaElement>('in'), out = $('out');
+  let words: NyaWord[] = [], on = 0, to = true, kept = '';
+
+  const fit = () => { box.style.height = 'auto'; box.style.height = box.scrollHeight + 2 + 'px'; };
+  function pick(i: number) {
+    on = i; const w = words[i];
+    out.querySelectorAll('[data-i]').forEach((b) => b.setAttribute('aria-pressed', String(Number((b as HTMLElement).dataset.i) === i)));
+    $('tool').querySelector<HTMLElement>('.detail')!.hidden = !w; if (!w) return;
+    $('big').innerHTML = catSvg(w, 168, true); $('word').textContent = w.text; $('look').innerHTML = lookHtml(w, zh);
+  }
+  function run(keep = false) {
+    fit(); const text = box.value.trim(); let bad: string[] = [];
+    if (to) words = text ? toNya(text).flat() : []; else ({ words, bad } = parseNya(text));
+    if (!keep || !words[on] || words[on].kind === 'punct') on = words.findIndex((w) => w.kind !== 'punct');
+    out.innerHTML = strip(words, zhGloss(), words.length > 40 ? 52 : 76, true, on);
+    $('text').textContent = spell(words); $('en').hidden = to || !words.length; $('en').textContent = to ? '' : toEnglish(words);
+    const han = to && /[\u3400-\u9fff]/.test(text);
+    $('bad').hidden = !bad.length && !han;
+    $('bad').textContent = han ? t('It only knows English, so the Chinese stays as it is.', '它只会翻英文，中文会原样留着。')
+      : bad.length ? t('Not possible in Nya: ', '猫语里拼不出来：') + bad.join(t(', ', '、')) : '';
+    pick(on);
+  }
+  out.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (b) pick(Number(b.dataset.i)); });
+  let wait = 0; box.addEventListener('input', () => { clearTimeout(wait); wait = window.setTimeout(run, 90); });
+  $('try').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { box.value = b.textContent!; run(); } });
+  $('tool').querySelectorAll<HTMLElement>('[data-way]').forEach((b) => b.addEventListener('click', () => {
+    const next = b.dataset.way === 'to'; if (next === to) return;
+    const nya = spell(words); if (to) { kept = box.value; box.value = nya; } else box.value = kept;
+    to = next; box.lang = to ? 'en' : 'x-nya'; $('try').hidden = !to;
+    $('tool').querySelectorAll('[data-way]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run();
+  }));
+  const sayIt = $('say'); if (!canSay()) sayIt.hidden = true;
+  sayIt.addEventListener('click', () => say(words));
+  $('copy').addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLElement, was = b.textContent;
+    try { await navigator.clipboard.writeText(spell(words)); b.textContent = t('Copied', '复制好了'); } catch { b.textContent = t('Your browser said no', '浏览器不让复制'); }
+    setTimeout(() => (b.textContent = was), 1400);
+  });
+  ready.then(() => run(true));
+  addEventListener('resize', fit, { passive: true });
+</script>
+
+<style>
+  .tool { margin-top: clamp(1.4rem, 3vh, 2.2rem); }
+  textarea { display: block; width: 100%; margin-top: .7rem; padding: .9rem 1.05rem 1rem; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--paper-hi); color: var(--ink); font-size: clamp(1.3rem, 2.3vw, 1.75rem); line-height: 1.35; resize: none; overflow: hidden; font-weight: 420; }
+  .try { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem 1.4rem; margin-top: .9rem; }
+  .try .link { font-size: .93rem; color: var(--ink-3); }
+  #nya-out { margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+  #nya-en { margin-top: 1rem; font-size: clamp(1.3rem, 2.2vw, 1.7rem); line-height: 1.35; color: var(--ink); }
+  #nya-bad { margin-top: .8rem; }
+  .detail { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 1.2rem clamp(1.4rem, 4vw, 3.4rem); align-items: start; margin-top: 1.4rem; padding-top: 1.6rem; border-top: 1px solid var(--line); min-height: 15rem; }
+  .detail h2 { overflow-wrap: anywhere; margin-bottom: .7rem; }
+  .acts { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+  @media (max-width: 699px) { .detail { grid-template-columns: 6.4rem minmax(0, 1fr); gap: 1rem; min-height: 19rem; } }
+</style>

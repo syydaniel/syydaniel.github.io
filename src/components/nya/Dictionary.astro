@@ -1,0 +1,58 @@
+---
+import { CLASSES } from '../../scripts/nyalang.ts';
+import { pick, type Lang } from '../../lib/site';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+---
+<div id="nya-dict" data-plain>
+  <div class="find">
+    <input type="search" id="nyd-q" autocomplete="off" spellcheck="false" placeholder={t('river, waro, to sleep', 'river、waro、河')} aria-label={t('Search in English or Nya', '用英文、中文或猫语查')} />
+    <div class="choices" role="group" aria-label={t('Kind of word', '哪类词')}>
+      {[['', t('All', '全部')], ['live', t(CLASSES.live.en, CLASSES.live.zh)], ['perch', t('to sit on', '能趴的')], ['toy', t('to push off a table', '能推下桌的')], ['dot', t('never caught', '抓不住的')], ['v', t('deeds', '动词')], ['q', t('qualities', '性质词')]].map(([k, l], i) => <button type="button" class="choice" data-kind={k} aria-pressed={String(i === 0)}>{l}</button>)}
+    </div>
+  </div>
+  <p class="meta" id="nyd-n" aria-live="polite">{t('Loading the words', '正在加载')}</p>
+  <ul class="cards" id="nyd-list"></ul>
+  <button type="button" class="btn" id="nyd-more" hidden>{t('Show more', '再看一些')}</button>
+</div>
+
+<script>
+  import { ready, lexicon, zhGloss, isZh as zh } from '../../scripts/nya-load';
+  import { make, classOf, rootsOf, ROOTS } from '../../scripts/nyalang';
+  import { catSvg } from '../../scripts/nya-script';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById('nyd-' + id) as T; const PAGE = 48;
+  interface Row { stem: string; pos: 'n' | 'v' | 'q'; en: string; zh: string; kind: string; key: string }
+  let rows: Row[] = [], kind = '', shown = PAGE;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const made = (stem: string) => { const r = rootsOf(stem); return r.length > 1 ? r.map((x) => (zh ? ROOTS[x].zh.split('，')[0] : ROOTS[x].en.split(',')[0])).join(' + ') : zh ? '词根' : 'a root'; };
+  function show() {
+    const q = $<HTMLInputElement>('q').value.trim().toLowerCase().replace(/^to /, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const score = (r: Row) => (r.stem === q || r.key.includes(' ' + q + ' ') ? 0 : r.stem.startsWith(q) || r.key.includes(' ' + q) ? 1 : r.key.includes(q) || r.stem.includes(q) ? 2 : 9);
+    let list = rows.filter((r) => !kind || r.kind === kind || r.pos === kind); if (q) list = list.map((r) => [score(r), r] as const).filter((x) => x[0] < 9).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    $('n').textContent = list.length ? (zh ? `${list.length} 条` : `${list.length} ${list.length === 1 ? 'entry' : 'entries'}`) : zh ? '没有这个词。上面的翻译器会按读音把它写出来。' : 'Not in the dictionary. The translator above would spell it by sound.';
+    $('list').innerHTML = list.slice(0, shown).map((r) => { const w = make(r.stem, r.pos); return `<li><span class="cat" aria-hidden="true">${catSvg(w, 58, true)}</span><div><b lang="x-nya">${w.text}</b><span>${esc(zh ? r.zh : r.en)}</span>${zh ? `<small lang="en">${esc(r.en)}</small>` : ''}<small>${made(r.stem)}</small></div></li>`; }).join('');
+    $('more').hidden = list.length <= shown;
+  }
+  ready.then(() => {
+    const g = zhGloss();
+    for (const pos of ['n', 'v', 'q'] as const) for (const [stem, words] of Object.entries(lexicon![pos])) { const en = words.split(' ').slice(0, 6).join(', ').replace(/-/g, ' '), c = g?.[pos][stem] ?? ''; rows.push({ stem, pos, en, zh: c, kind: pos === 'n' ? classOf(stem) : '', key: ` ${words} ${c} `.toLowerCase() }); }
+    show();
+  }).catch(() => { $('n').textContent = zh ? '词典没加载出来，刷新一下试试。' : 'The dictionary did not load. A refresh may help.'; });
+  let wait = 0; $('q').addEventListener('input', () => { clearTimeout(wait); wait = window.setTimeout(() => { shown = PAGE; show(); }, 80); });
+  $('more').addEventListener('click', () => { const n = shown; shown += PAGE * 2; show(); const li = $('list').children[n] as HTMLElement | undefined; if (li) { li.tabIndex = -1; li.focus({ preventScroll: true }); } });
+  document.querySelectorAll<HTMLElement>('#nya-dict [data-kind]').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.kind!; shown = PAGE; document.querySelectorAll('#nya-dict [data-kind]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); show(); }));
+</script>
+
+<style>
+  .find { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 2rem; margin-top: 1.6rem; }
+  input { flex: 0 1 22rem; min-width: 0; width: 100%; padding: .7rem .95rem; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--paper-hi); color: var(--ink); font-size: 1.05rem; }
+  .meta { margin: 1.1rem 0 1rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 2rem; }
+  .cards :global(li) { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 1rem; align-items: center; padding-block: .85rem; border-top: 1px solid var(--line); outline: none; }
+  .cards :global(.cat) { color: var(--ochre-2); display: grid; place-items: center; }
+  .cards :global(.cat svg) { max-width: 100%; height: 3.5rem; }
+  .cards :global(b) { display: block; color: var(--ink); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .cards :global(li div > span) { display: block; line-height: 1.4; }
+  .cards :global(small) { display: block; color: var(--ink-4); font-size: .85rem; line-height: 1.45; }
+  #nyd-more { margin-top: 1.4rem; }
+</style>

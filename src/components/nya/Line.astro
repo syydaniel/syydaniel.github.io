@@ -1,0 +1,17 @@
+---
+// One example: cats, the reading, the word-by-word label, and what it means.
+import { strip } from '../../scripts/nya-look';
+import type { Lang } from '../../lib/site';
+import { nya, ZH } from './build';
+interface Props { en: string; zh: string; lang: Lang; size?: number }
+const { en, zh, lang, size = 46 } = Astro.props;
+const { words } = nya(en);
+---
+<div class="line">
+  <p class="nya-strip" data-plain set:html={strip(words, lang === 'zh' ? ZH : null, size)} />
+  <p class="means">{lang === 'zh' ? zh : en}</p>
+</div>
+
+<style>
+  .means { margin-top: .35rem; color: var(--ink); }
+</style>

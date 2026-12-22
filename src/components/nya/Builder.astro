@@ -1,0 +1,83 @@
+---
+// Change one thing and watch which part of the cat moves.
+import { lookHtml } from '../../scripts/nya-look';
+import { make } from '../../scripts/nyalang.ts';
+import { catSvg } from '../../scripts/nya-script';
+import { pick, type Lang } from '../../lib/site';
+import './build';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang); const zh = lang === 'zh';
+// stem, which kind of word, what it means
+const WORDS: [string, string, string, string][] = [
+  ['wamau', 'n', 'fish', '鱼'], ['yu', 'n', 'box', '盒子'], ['pumau', 'n', 'person', '人'], ['waro', 'n', 'river', '河'],
+  ['pu', 'v', 'eat', '吃'], ['mo', 'v', 'sleep', '睡'], ['mera', 'v', 'push', '推'], ['nawi', 'v', 'research', '研究'],
+  ['niyo', 'q', 'cold', '冷'], ['wo', 'q', 'big', '大']
+];
+type Set = { label: string; many?: boolean; of: [string, string][] };
+const SETS: Record<string, Set[]> = {
+  n: [
+    { label: t('How many', '几个'), of: [['', t('not said', '没说')], ['pim', t('none', '没有')], ['nyu', t('two', '两个')], ['pri', t('three', '三个')], ['mun', t('many', '好多')]] },
+    { label: t('Its part in the hunt', '在句子里做什么'), of: [['', t('prey', '猎物')], ['min', t('does it on purpose', '故意动手')], ['ren', t('by accident', '不小心')], ['yun', t('in', '在里面')], ['yan', t('on', '在上面')], ['mon', t('under', '在下面')], ['ron', t('to', '往')], ['ran', t('from', '从')], ['wen', t('with', '和')], ['pen', t('when', '时候')]] }
+  ],
+  v: [
+    { label: t('Temperature', '温度'), of: [['', t('now, or always', '现在，一向')], ['ror', t('going on', '正在')], ['yor', t('still warm', '刚做完')], ['mor', t('gone cold', '过去了')], ['yar', t('about to', '要做')], ['mur', t('often', '经常')]] },
+    { label: t('Add', '再加上'), many: true, of: [['ner', t('want to', '想')], ['nor', t('can', '能')], ['wur', t('missed', '扑空')], ['nir', t('not', '不')], ['yer', t('please', '请')], ['yur', t('in a box', '装进盒子')]] }
+  ],
+  q: [
+    { label: t('How much', '多少'), of: [['', t('plain', '一般')], ['long', t('very', '很')], ['more', t('more', '更')]] },
+    { label: t('Add', '再加上'), many: true, of: [['war', t('too much', '过头')], ['nir', t('not', '不')], ['mor', t('it was', '以前')]] }
+  ]
+};
+const w0 = make('wamau', 'n', ['min']);
+---
+<div class="build" id="nya-build" data-plain>
+  <div class="show">
+    <div id="nyb-cat" class="nya-big" aria-hidden="true" set:html={catSvg(w0, 260, true)} />
+    <p class="serif" id="nyb-text" lang="x-nya" aria-live="polite">{w0.text}</p>
+  </div>
+  <div class="set">
+    <fieldset><legend>{t('Word', '词')}</legend><div class="choices">{WORDS.map(([s, p, en, cn], i) => <button type="button" class="choice" data-stem={s} data-pos={p} aria-pressed={String(i === 0)}>{t(en, cn)}</button>)}</div></fieldset>
+    {Object.entries(SETS).map(([p, sets]) => <div data-for={p} hidden={p !== 'n'}>
+      {sets.map((s) => <fieldset data-many={s.many ? '' : undefined}><legend>{s.label}</legend><div class="choices">{s.of.map(([e, l]) => <button type="button" class="choice" data-end={e} aria-pressed={String(s.many ? false : p === 'n' && s.of.some((x) => x[0] === 'min') ? e === 'min' : e === '')}>{l}</button>)}</div></fieldset>)}
+    </div>)}
+    <ul id="nyb-look" class="nya-look" set:html={lookHtml(w0, zh)} />
+  </div>
+</div>
+
+<script>
+  import { make, VERB_ORDER } from '../../scripts/nyalang';
+  import { catSvg } from '../../scripts/nya-script';
+  import { lookHtml } from '../../scripts/nya-look';
+  const root = document.getElementById('nya-build')!; const zh = document.documentElement.lang.startsWith('zh');
+  const on = (b: Element) => b.getAttribute('aria-pressed') === 'true', set = (b: Element, v: boolean) => b.setAttribute('aria-pressed', String(v));
+  function show() {
+    const b = [...root.querySelectorAll<HTMLElement>('[data-stem]')].find(on)!; const pos = b.dataset.pos as 'n' | 'v' | 'q';
+    root.querySelectorAll<HTMLElement>('[data-for]').forEach((d) => (d.hidden = d.dataset.for !== pos));
+    const e = [...root.querySelectorAll<HTMLElement>(`[data-for="${pos}"] [data-end]`)].filter(on).map((x) => x.dataset.end!).filter(Boolean);
+    const ends = e.filter((x) => x !== 'long' && x !== 'more'); if (pos !== 'n') ends.sort((a, c) => VERB_ORDER.indexOf(a) - VERB_ORDER.indexOf(c));
+    const w = make(b.dataset.stem!, pos, ends, '', { long: e.includes('long'), more: e.includes('more') });
+    document.getElementById('nyb-cat')!.innerHTML = catSvg(w, 260, true); document.getElementById('nyb-text')!.textContent = w.text; document.getElementById('nyb-look')!.innerHTML = lookHtml(w, zh);
+  }
+  root.addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; const f = b.closest('fieldset')!;
+    if ('many' in f.dataset) set(b, !on(b)); else f.querySelectorAll('button').forEach((x) => set(x, x === b));
+    show();
+  });
+</script>
+
+<style>
+  .build { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.6rem clamp(2rem, 6vw, 6rem); align-items: start; margin-top: 1.8rem; }
+  .show { position: sticky; top: 6rem; text-align: center; }
+  .show :global(svg) { width: 100%; height: clamp(11rem, 22vw, 17rem); }
+  .show p { margin-top: .9rem; font-size: clamp(1.4rem, 2.4vw, 1.9rem); overflow-wrap: anywhere; line-height: 1.25; }
+  fieldset { border: 0; margin: 0 0 1.05rem; padding: 0; min-width: 0; }
+  legend { padding: 0; font-size: .9rem; color: var(--ink-4); }
+  .choices { gap: 0 1.25rem; }
+  .nya-look { margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); min-height: 13rem; }
+  @media (max-width: 799px) {
+    .build { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+    .show { top: calc(var(--head-h) - 1px); z-index: 2; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 1rem; text-align: left; padding-block: .7rem; background: var(--paper); border-bottom: 1px solid var(--line); }
+    .show :global(svg) { height: 6.2rem; }
+    .show p { margin: 0; }
+  }
+</style>

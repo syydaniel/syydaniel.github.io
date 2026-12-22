@@ -1,0 +1,791 @@
+# The Nya dictionary. One stem per line, then its senses, separated by "|".
+#   stem  n english words =中文 | v english words =中文 | q english words =中文 | a english words =中文
+# n noun (level tone), v verb (rising), q quality (falling), a English adverbs that use the quality.
+# n* : body and family, owned without -non. The first English word of a sense is its gloss.
+# A stem is a string of roots, the last one says what kind of thing it is.
+# After an edit: node scripts/check-nya.mjs --write
+
+## one root
+mi  n self =自己 | q own =自己的 | a only solely merely =只
+wa  n water liquid =水 | v soak =弄湿 | q wet damp =湿
+ro  n movement motion =走动 | v go move head proceed =去 | q mobile =会动
+wo  n size bigness scale =大小 | v enlarge expand =变大 | q big large great huge enormous grand vast major =大
+pi  n bit =一点 | v shrink reduce =变小 | q small little tiny minor =小
+wi  n sight view eyesight =看见的东西 | v see spot witness =看见 | q visible =看得见
+ri  n light lighting ray =光 | v shine glow =发光 | q bright brilliant =亮
+ma  n thing object stuff item asset =东西 | v make create produce =做 | q artificial manmade synthetic =人造
+ni  n absence lack =没有 | v lack =缺 | q absent missing =不在
+po  n place spot location site area position region zone =地方 | v be stay remain exist =在 | q local =当地
+nu  n life =生命 | v survive =活着 | q alive living =活的
+pe  n time =时间 | v change become switch turn adapt transform convert =变 | q different changed =不一样
+mu  n quantity amount quantities =数量 | v increase multiply rise =变多 | q many much lots plenty numerous =多
+pa  n sound noise voice =声音 | v say tell state mention =说 | q vocal =出声 | a aloud =出声
+ne  n heart feeling emotion mood soul sense =心 | v feel =觉得 | q good nice fine kind =好 | a well =好好地
+mau  n cat =猫 | v loll =像猫一样待着 | q catlike feline =像猫的
+yu  n box container case inside =盒子 | v contain enter include involve =装进 | q inner internal inside =里面的 | a inside in =到里面
+re  n string line thread row stroke layer lines =线 | v connect link tie join attach =连 | q long =长
+yi  n claw =爪子尖 | v cut divide split separate slice =切 | q sharp =尖
+ya  n top height upside =高处 | v climb mount lift raise =往上爬 | q high tall upper raised =高 | a up upwards upward above overhead =往上
+yo  n warmth heat =暖 | v warm heat =弄暖 | q warm hot =暖
+mo  n night darkness dark nighttime =夜 | v sleep nap doze =睡 | q dark dim =黑
+pu  n food meal =吃的 | v eat feed swallow =吃 | q tasty delicious edible =好吃
+ru  n stone rock ground boulder =石头 | v land settle =落地 | q hard solid firm =硬
+we  n group pile bunch cluster set team =一堆 | v gather meet assemble =聚 | q together joint shared collective =一起的 | a together also too =一起
+ye  n fur hair wool =毛 | v stroke pet pat =摸 | q soft gentle smooth =软
+na  n scent smell trace sign mark clue track =气味 | v smell sniff scent =闻 | q familiar =闻熟了的
+no  n catch possession property =到手的 | v have own hold possess belong =有 | q available accessible =够得着
+ra  n outside exterior =外面 | v leave exit depart quit =离开 | q far distant outer remote =远 | a away out outside far abroad off =到外面
+me  n* paw hand =爪子 | v do act perform operate =做 | q busy active =忙
+wu  n wind air breeze =风 | v blow =吹 | q empty hollow vacant bare =空
+
+## water and weather
+waro  n river stream brook creek flow =河 | v flow stream drift =流
+wowa  n sea ocean =海 | q marine =海里的
+wapo  n lake pond pool lagoon =湖
+yawa  n rain rainfall =雨 | v rain =下雨 | q rainy =下雨的
+wuwa  n cloud =云 | q cloudy =多云
+ruwuwa  n fog mist haze =雾 | q foggy misty hazy =有雾
+yewa  n snow snowfall =雪 | v snow =下雪 | q snowy =雪的
+ruwa  n ice =冰 | v freeze =结冰 | q frozen icy =冻住
+rowa  n wave surge swell ripple =浪 | v surge swell =涌
+roruwa  n glacier =冰川
+wayi  n shore coast bank coastline shoreline seaside riverbank waterfront =岸 | q coastal =岸边的
+wapiru  n beach =沙滩
+piru  n sand dust gravel pebble grain =沙 | q dusty sandy =沙沙的
+waru  n mud =泥 | q muddy =泥泞
+wayuru  n island isle =岛
+niyawa  n drought =旱灾
+rowowa  n flood =洪水 | v flood =淹
+yawaro  n waterfall falls cascade =瀑布
+warope  n tide =潮汐
+wape  v melt dissolve =化 | q dissolved melted =化开的
+wupe  n weather =天气
+wowupe  n climate =气候
+yomu  n temperature temperatures =温度
+wowu  n storm gale hurricane typhoon =风暴 | q stormy windy =风大
+yapa  n thunder =雷 | v thunder rumble =打雷
+yiri  n lightning flash =闪电 | v flash =闪
+yapawu  n thunderstorm =雷雨
+yawari  n rainbow =彩虹
+moyeri  n aurora northern-lights =极光
+
+## sky
+yapo  n sky heaven =天
+yori  n sun sunlight sunshine daylight =太阳 | q sunny yellow =晴，黄
+mori  n moon moonlight moonrise =月亮
+piri  n star starlight =星 | q starry =星星多
+yayori  n sunrise dawn daybreak =日出
+moyori  n sunset dusk twilight nightfall =日落
+puyori  n eclipse =日食
+yeri  n comet =彗星
+rori  n meteor meteorite =流星
+wuri  n nebula nebulae =星云
+mupiri  n galaxy galaxies milky-way =星系
+wupo  n space gap universe cosmos void =空处 | q spatial =空间的
+riporu  n planet =行星
+niri  n shadow shade silhouette =影子 | v fade =暗下去 | q black shady =黑的
+yoyi  n fire flame blaze campfire =火 | v burn =烧
+yowu  n smoke steam =烟 | v smoke =冒烟 | q grey gray =灰
+yopiru  n ash ashes =灰烬
+wopo  n world globe =世界 | q global worldwide =全世界的
+
+## land
+poru  n land earth terrain landscape =大地 | q terrestrial =陆地的
+yaru  n mountain mount mt mountains highland =山 | q mountainous =多山
+piyaru  n hill hillside slope mound =小山 | q hilly =高低不平
+yiyaru  n peak summit =山顶
+reyaru  n ridge crest =山脊
+yiru  n cliff precipice bluff =悬崖 | q steep =陡
+yuru  n valley basin dale =谷地
+yiyuru  n gorge canyon ravine =峡谷
+ruyu  n cave cavern =洞穴
+moyu  n hole den burrow secret =洞 | v hide bury conceal =藏 | q hidden secret private =藏着的
+yoyaru  n volcano =火山 | q volcanic =火山的
+yoruwa  n lava magma =岩浆
+yoyaruyu  n crater caldera =火山口
+niwapo  n desert =沙漠
+ruro  n earthquake quake =地震 | v shake tremble =抖
+nuru  n soil dirt humus =土 | q brown =棕
+yeru  n clay =黏土
+wurupo  n environment surroundings setting habitat ecosystem nature =周围的一切 | q environmental natural ecological =自然的
+wurumo  n background backdrop =背景
+
+## plants
+yanu  n tree =树
+munu  n forest woods woodland jungle forestry rainforest =森林
+yenu  n grass lawn turf vegetation =草
+yenupo  n meadow pasture grassland tundra prairie savanna =草场
+nenu  n flower blossom bloom buttercup petal =花 | v bloom blossom =开花
+wunu  n leaf foliage leaves =叶子
+pinu  n seed kernel =种子 | q young juvenile =小年纪的
+runu  n root =根
+menu  n branch twig stick stem =树枝
+yanume  n trunk log =树干
+pimunu  n bush shrub thicket hedge =灌木
+ruye  n moss lichen =苔藓
+wanu  n reed reeds seaweed algae plankton =水草
+nunu  n plant crop crops =植物 | v plant =种
+nuya  n growth =长大 | v grow develop evolve =长
+yanuma  n wood timber woodblock =木头 | q wooden =木头的
+reyanu  n bamboo =竹子
+nupu  n fruit vegetable berry vegetables =果子
+nupo  n field countryside paddy =田 | q rural terraced =乡下的
+nenupo  n garden park orchard =花园
+wunuyope  n autumn autumntime =秋天
+yanupu  n apple =苹果
+
+## animals
+mumau  n animal creature beast wildlife species =动物
+wumau  n bird wren starling shrike magpie stonechat hornbill pheasant ptarmigan =鸟
+wowumau  n eagle hawk vulture falcon =鹰
+mowumau  n owl =猫头鹰
+wamau  n fish saury salmon =鱼
+wamauwumau  n seabird puffin auk pelican gull cormorant gannet =海鸟
+ruwawumau  n penguin =企鹅
+wawumau  n duck goose swan geese eider =鸭子
+renowumau  n heron crane spoonbill stork egret =长腿的水鸟
+rowumau  n ostrich chicken hen rooster guineafowl =在地上跑的鸟
+wopamau  n dog hound =狗
+mopamau  n wolf =狼
+nayemau  n fox =狐狸
+womau  n lion =狮子
+rewomau  n tiger =老虎
+piriwomau  n leopard cheetah jaguar =豹
+yewomau  n bear =熊
+yipamau  n hyena =鬣狗
+yemau  n sheep goat lamb ewe =羊
+yenumau  n cow cattle ox bull =牛
+roremau  n horse donkey zebra =马
+pupumau  n pig boar =猪
+nuyamau  n deer reindeer elk moose antelope =鹿
+yayemau  n rabbit hare =兔子
+renamau  n elephant =大象
+rumemau  n rhino rhinoceros =犀牛
+wapumau  n hippo hippopotamus =河马
+rewamau  n giraffe =长颈鹿
+memau  n monkey ape baboon =猴子
+reyemau  n mongoose otter weasel ferret =獴
+yiremau  n crocodile alligator =鳄鱼
+remau  n snake eel =蛇
+ruwamau  n turtle tortoise =乌龟
+yawamau  n frog toad =青蛙
+yewamau  n seal =海豹
+yiyewamau  n walrus =海象
+wowamau  n whale =鲸
+newamau  n dolphin =海豚
+yiwamau  n shark =鲨鱼
+pimau  n mouse rat squirrel mice =老鼠
+pipimau  n insect bug fly beetle =虫子
+nenumau  n bee butterfly moth =蜜蜂，蝴蝶
+remamau  n spider =蜘蛛
+rupimau  n worm snail =蚯蚓，蜗牛
+niwimau  n microbe bacteria microorganism virus germ zooplankton =看不见的小东西 | q microbial =微生物的
+nuyu  n egg =蛋 | v hatch breed =孵
+yepo  n nest =窝 | v nest snuggle curl =蜷着
+wume  n* wing =翅膀
+wuye  n feather =羽毛
+reme  n* tail =尾巴
+yime  n* horn antler =角
+puyi  n* tooth fang bite teeth =牙 | v bite chew nibble graze =咬
+maupa  n meow purr =猫叫 | v meow purr =叫，呼噜
+wupa  n silence =没声音 | q silent mute =没声音的
+reye  n* whisker beard moustache whiskers =胡须
+
+## people
+pumau  n person human people man woman folk mankind humanity guy lady =人（喂饭的） | q human =人的
+pipumau  n child boy girl kid schoolchild schoolboy =孩子
+yepimau  n baby infant newborn chick cub =刚出生的
+numau  n* mother mom mum mama =妈妈
+nomau  n* father dad papa =爸爸
+nuwemau  n* parent parents =爸妈
+yumau  n* sibling sister brother cousin twin =同一窝的
+yuwe  n* family household kin =一家子
+wemau  n friend companion mate buddy pal partner colleague =朋友
+ninamau  n stranger foreigner =没闻过的人
+powemau  n neighbour neighbor =邻居
+romau  n guest visitor =客人
+yamau  n king queen ruler emperor prince president leader boss chief =坐得最高的
+newomau  n hero =英雄
+manomau  n master expert masters =师傅
+numemau  n doctor nurse physician dr =医生
+wiremau  n professor prof scholar professors =教授
+mewe  n crew staff company organisation organization troop =一起干活的
+pupuwe  n crowd audience =人群
+wepo  n country nation state kingdom =国家 | q national =国家的
+muwepo  n continent =洲 | q international =好几个国家的
+yamauwe  n government politics authority =管事的
+nerowe  n band orchestra choir =乐队
+
+## body
+mime  n* body flesh =身体 | q physical =身体的
+yame  n* head skull =头
+winame  n* face =脸 | v face =面对
+wime  n* eye =眼睛
+name  n* nose snout beak =鼻子
+pame  n* ear =耳朵
+pume  n* mouth =嘴
+yepume  n* tongue lip lips =舌头
+rome  n* foot leg knee =脚 | v kick =踢
+wome  n strength power force muscle =力气 | q strong powerful intense =有力
+pime  n* finger toe thumb =手指
+rame  n* back spine =背
+mename  n* arm shoulder elbow =胳膊
+puyu  n* stomach belly stomachs gut =肚子
+yeme  n* skin =皮
+rume  n* bone skeleton =骨头
+nuwa  n* blood =血 | q red =红
+reyame  n* neck throat =脖子
+wiyu  n* mind brain intelligence =脑子 | q smart clever intelligent wise =聪明
+wuwiyu  q stupid silly foolish dumb =笨
+miwu  n breath =呼吸 | v breathe =呼吸
+nune  n health =健康 | q healthy fit =健康
+ninune  n illness disease sickness =病 | q sick ill unhealthy =生病
+yine  n pain ache wound injury harm trouble =疼 | v hurt harm injure ache damage =弄疼 | q painful sore =疼
+numa  n medicine drug pill =药 | q medical =医药的
+
+## food
+wapu  n drink beverage =喝的 | v drink sip =喝
+wunuwa  n tea =茶
+mowa  n coffee ink =咖啡，墨
+puwa  n milk =奶
+yopuwa  n soup broth stew =汤
+yonewa  n wine beer alcohol =酒
+yepu  n bread flour toast =面包
+neyepu  n cake cookie dessert =蛋糕
+yoyepu  n pizza pie =比萨
+pinupu  n rice wheat corn =米
+repu  n noodle noodles pasta spaghetti =面条
+maupu  n meat beef pork ham =肉
+rupu  n salt =盐 | q salty =咸
+nepu  n sugar honey candy sweetness =糖 | q sweet =甜
+yopu  n dish cooking recipe cuisine =菜 | v cook bake boil roast fry =做饭 | q cooked baked =熟的
+piripepu  n breakfast =早饭
+woripepu  n lunch =午饭
+mopu  n dinner supper =晚饭
+pupo  n restaurant cafe canteen kitchen =吃饭的地方
+nipu  n hunger =饿 | q hungry =饿
+niwapu  n thirst =渴 | q thirsty =渴
+puna  n taste flavour flavor =味道 | v taste =尝
+puma  n bowl plate pot pan tray =碗
+wayu  n cup glass bottle mug vat =杯子
+yima  n knife blade scissors =刀
+
+## time
+ripe  n day daytime =天，白天 | q daily =每天的
+piripe  n morning =早上 | q early =早 | a early =早早地
+woripe  n noon midday =中午
+yoripe  n afternoon =下午
+ripemo  n evening =傍晚 | q late =晚 | a late =很晚
+womope  n midnight =半夜
+miripe  n today =今天
+raripe  n yesterday =昨天
+yaripe  n tomorrow =明天
+miremo  n tonight =今晚
+weripe  n week =星期 | q weekly =每周的
+moripe  n month =月 | q monthly =每月的
+wope  n year =年 | q old elderly annual yearly aged =老，多年的
+yope  n season =季节 | q seasonal =季节的
+nuyope  n spring springtime =春天
+riyope  n summer =夏天
+moyope  n winter wintertime =冬天
+mepe  n hour =小时
+pipe  n minute moment while =一会儿 | q brief momentary =短短的 | a soon shortly briefly =很快
+pipipe  n second instant =一眨眼 | q sudden instant =突然 | a suddenly instantly immediately =一下子
+wowope  n century =世纪
+rape  n past =过去 | q ancient former previous past =古老 | a ago before previously formerly =以前
+yape  n future =以后 | q future next upcoming =下一个 | a later afterwards next =以后
+mipe  n present =现在 | q modern current contemporary =现在的 | a currently nowadays =如今
+narepe  n history heritage =历史 | q historic historical =历史的
+repe  n period era age duration length generation timeline =一段时间 | v last endure =持续
+nape  n memory reminder =记忆 | v remember recall =记得 | q memorable =忘不掉
+ninape  v forget =忘
+yipe  n beginning start origin opening =开头 | v begin start launch initiate =开始 | q new fresh novel =新 | a newly =新近
+nipe  n end finish ending conclusion =结尾 | v end finish conclude complete accomplish =结束 | q final last finished done over ready complete completed latest =最后的 | a finally eventually ultimately lastly =终于
+niro  n stop pause =停 | v stop pause halt cease =停 | q still motionless =不动
+pope  n wait =等待 | v wait await expect =等
+rero  v continue keep-going carry-on extend =继续 | q continuous steady constant =不断 | a continuously constantly =不断地
+neripe  n holiday festival birthday celebration anniversary party vacation =高兴的日子 | v celebrate =庆祝
+
+## going places
+mero  n walk footstep hike hiking =走路 | v walk hike wander stroll step =走路
+wuro  n run race =跑 | v run rush hurry race sprint =跑 | q fast quick rapid swift =快 | a fast quickly =很快地
+wuya  n flight =飞 | v fly hover soar =飞
+wame  n swimming =游泳 | v swim dive bathe =游泳
+roya  n jump leap =跳 | v jump leap hop pounce spring =跳
+niya  n fall drop decline =掉下来 | v fall drop collapse sink decline =掉 | a down downward downwards =往下
+miro  v come approach =过来
+pero  n return =回来 | v return come-back revisit repeat replay =回来 | a back again =又
+poro  n arrival =到 | v arrive reach =到
+powero  n visit =做客 | v visit =去看看
+raro  n journey trip travel voyage tour expedition =出门 | v travel tour migrate roam explore =出远门
+roma  n car vehicle van rv truck =车 | v drive ride =开车
+reroma  n train railway metro tram subway =火车
+weroma  n bus =公交车
+wama  n boat ship ferry canoe =船 | v sail row =开船
+wuma  n plane airplane aircraft aeroplane jet =飞机
+meroma  n bicycle bike =自行车
+ropo  n road street path way route trail avenue =路
+waropo  n bridge =桥
+moropo  n tunnel =隧道
+niropo  n station platform =车站
+wumapo  n airport =机场
+wamapo  n harbour harbor port dock pier =码头
+mupo  n city town downtown capital =城 | q urban =城里的
+pimupo  n village settlement =村子
+yipo  n edge border side boundary margin corner limit rim =边 | q outermost =最外边
+pona  n map atlas chart =地图 | v map chart =画地图
+romopo  n hotel hostel inn =住的店
+yeyupo  n tent camp campsite =帐篷 | v camp =露营
+yopo  n nearness vicinity =近处 | q near close nearby =近 | a near nearby closely =挨得近
+rupi  q low lower bottom =低 | n bottom base =底
+powo  n width breadth =宽 | q wide broad extensive =宽
+poyi  q narrow thin tight =窄
+yuwa  n depth =深 | q deep =深 | a deeply =深深地
+wowe  n centre center middle core =当中 | q central middle mid main =中间的
+
+## home and things
+nepo  n home homeland hometown =家 | v live reside dwell =住 | a home =回家
+yupo  n house apartment dwelling hut cottage dormitory =房子
+piyupo  n room bedroom chamber cabin =房间
+poma  n building architecture structure construction =楼 | v build construct establish set-up =盖
+yura  n door gate entrance entry exit doorway =门 | v open unlock unfold reveal expose =打开 | q open exposed =开着
+yuni  n closure =关 | v close shut lock seal =关上 | q closed shut =关着
+riyu  n window =窗
+ruma  n wall fence barrier =墙
+rupo  n floor =地板
+yayupo  n roof rooftop attic ceiling =屋顶
+yare  n stairs staircase stair ladder =楼梯
+pome  n chair seat sofa couch bench =坐的地方 | v sit =坐
+mapo  n table desk shelf =桌子
+mopo  n bed =床
+moyema  n blanket curtain quilt curtains =毯子
+yema  n cloth fabric textile silk cotton =布
+meyema  n clothes clothing coat shirt dress costume jacket =衣服 | v wear =穿
+romema  n shoe boot sock =鞋
+yamema  n hat helmet cap crown =帽子
+noyu  n bag pouch basket pocket backpack luggage =袋子
+morima  n lamp lantern candle torch =灯
+nemema  n toy doll puppet =玩具
+peroma  n ball wheel =球
+pewima  n clock watch timer =钟
+yoru  n metal iron steel copper =金属
+yoriru  n gold =金子 | q golden =金色
+moriru  n silver =银子
+noma  n money cash currency yuan coin fund income =钱
+nomano  v buy purchase =买
+nomara  n sale trade business commerce =买卖 | v sell trade =卖
+nomaro  n payment =付钱 | v pay spend =花钱
+nomamu  n price cost value worth fee =价钱 | v cost =值
+munoma  n wealth =财富 | q rich wealthy expensive =有钱，贵
+ninoma  n poverty =穷 | q poor cheap =穷，便宜
+nerano  n gift reward prize donation award =礼物
+nomapo  n shop market store mall =店
+numapo  n hospital clinic =医院
+nemapo  n museum gallery exhibition theatre theater =看画的地方
+yanepo  n church temple shrine =庙
+nawipo  n laboratory lab =实验室
+mamepo  n office workshop studio =干活的地方
+yumanapo  n library =图书馆
+mamapo  n factory =工厂
+waruma  n dam =水坝
+yapoma  n tower skyscraper stadium castle =高楼
+riyapoma  n lighthouse =灯塔
+
+## doing things
+rano  v give offer provide supply hand donate =给
+mino  v take get receive accept obtain grab =拿
+rono  n burden load =担子 | v carry bring transport deliver transfer convey =带
+pono  v keep store save retain preserve maintain =留着
+nino  n loss =丢了的 | v lose miss waste =丢 | q lost =丢了
+wino  n discovery find finding =找到的 | v find discover detect notice realise realize =找到
+yino  v capture trap seize grip catch =抓住
+rowi  n search =找 | v search seek look-for =找
+powi  n look gaze observation =看 | v look watch observe stare gaze view monitor =盯着看
+rawi  n show display presentation demonstration =给人看的 | v show display present demonstrate indicate exhibit =给人看
+riwi  n appearance =样子出来 | v appear seem emerge come-out =露出来
+niriwi  v disappear vanish =不见了
+rore  n chase pursuit =追 | v follow chase pursue track trace =跟着
+puro  n hunt hunting prey =打猎 | v hunt fish forage =打猎
+meye  n touch contact =碰 | v touch tap reach-out =碰
+mera  n push =推 | v push press shove throw click toss =推
+nore  v pull drag tow stretch =拉
+yayu  n cover lid hood =盖子 | v cover wrap surround enclose =盖住 | q covered surrounded wrapped =盖住的
+yire  n crossing cross intersection =交叉 | v cross pass intersect =穿过
+peme  n turn rotation spin =转圈 | v rotate spin roll twist flip =转 | a around round =绕着
+mayi  n crack break fracture breakup =裂口 | v break destroy smash crack tear burst ruin =弄破 | q broken cracked torn =破
+pema  n repair correction fix =修理 | v fix repair restore correct update improve revise adjust edit =修
+poya  v hang float suspend dangle =悬着
+meya  n standing =站 | v stand =站 | q straight upright vertical =直 | a straight =直直地
+yewe  n peace =太平 | q peaceful calm =安稳 | a calmly peacefully =安安稳稳
+pomo  n rest relaxation relief =歇 | v rest relax lie recline =歇着
+nimo  v wake awaken wake-up =醒 | q awake =醒着
+mowi  n dream =梦 | v dream =做梦
+weye  n hug kiss embrace cuddle =抱 | v hug kiss embrace cuddle nuzzle =蹭
+yiye  n scratch scrape =抓痕 | v scratch rub scrape =挠
+waye  v wash clean rinse wipe =洗 | q clean pure clear tidy =干净
+niwaye  n pollution mess litter rubbish garbage waste =脏东西 | v pollute =弄脏 | q dirty messy polluted =脏
+neme  n game play sport entertainment =玩 | v play =玩 | q fun funny playful =好玩
+nero  n dance dancing =舞 | v dance =跳舞
+mame  n work job task labour labor employment career effort =活儿 | v work =干活 | q working =干活的
+mema  n tool instrument device equipment kit =工具 | v use apply employ utilise utilize =用 | q useful helpful practical =有用
+weme  n help support assistance aid service =帮忙 | v help assist support serve facilitate =帮 
+weno  v share exchange =分着用
+ronora  v send post ship submit dispatch =寄
+yero  n permission =许可 | v allow permit let let-go enable =由着 | q easy simple effortless =容易
+yaruro  n difficulty challenge struggle =难处 | v struggle =费劲 | q difficult challenging tough complicated complex =难
+puno  n need requirement necessity =要的东西 | v need require demand =要 | q necessary essential required fundamental =少不了
+yiwi  n choice decision option selection preference =选的 | v choose pick decide select determine prefer vote =选
+yimo  n problem issue matter =麻烦
+yano  n victory success achievement benefit profit advantage =赢 | v win earn gain achieve succeed =赢 | q successful =成了
+yiwe  n fight war battle conflict argument competition =架 | v fight argue compete attack hit strike beat =打架
+yinu  n murder =杀 | v kill murder =杀
+ninu  n death =死 | v die perish =死 | q dead extinct =死的
+yunu  n birth =出生 | v bear give-birth =生 | q born native =生下来的
+mape  n event incident accident occasion happening phenomenon experience =事情 | v happen occur take-place =发生
+nemape  n luck fortune chance opportunity =运气 | q lucky fortunate =走运 | a luckily fortunately =幸好
+namape  n result outcome effect consequence impact influence output =结果 | v result affect influence cause lead-to =弄成
+yimape  n reason cause source factor =缘故
+rope  n process procedure course progress cycle stage phase =经过 | v process progress =一步步走
+pimero  n step =一步
+
+## talking and writing
+pipa  n word vocabulary buzzword =词
+repipa  n sentence clause phrase =句子
+napa  n name title brand label =名字 | v name label entitle =叫作
+pare  n language speech dialect =话
+parume  n grammar syntax =语法
+pipayu  n dictionary lexicon =词典
+pepare  n translation =翻译 | v translate interpret =翻译
+wepa  n conversation talk chat discussion dialogue interview meeting conference =聊天 | v talk speak chat discuss communicate =聊
+wopa  n shout cry call scream roar =喊 | v shout call scream yell roar =喊 | q loud noisy =吵 | a loudly =大声地
+nopa  v hear overhear sound =听见
+popa  n listening =听 | v listen =听
+mepa  n question query =问题 | v ask question inquire wonder request =问
+papa  n answer reply response solution =回答 | v answer reply respond solve =回答
+ripa  n explanation description introduction instruction definition =说明 | v explain describe introduce define clarify =讲清楚
+yupa  n meaning significance content =意思 | v mean signify represent imply =意思是
+pepa  n story tale novel plot drama narrative myth =故事
+ropa  n message news information notice announcement =消息 | v announce inform report notify warn =告诉大家
+nerapa  n greeting =招呼 | v greet welcome =打招呼 | q welcome =欢迎
+yonepa  n thanks gratitude =谢意 | v thank appreciate =谢 | q grateful thankful =感谢的
+wanepa  n apology =道歉 | v apologise apologize regret =道歉 | q sorry =对不起
+yanepa  n promise wish =说好的事 | v promise wish swear =说好
+nipa  n lie rumour rumor =假话 | v deceive cheat =骗
+yepa  n whisper =悄悄话 | v whisper =悄悄说 | q quiet hushed =安静 | a quietly silently =悄悄地
+nepa  n music song tune melody anthem symphony =音乐 | v sing hum =唱 | q musical orchestral =音乐的
+nepama  n piano guitar drum violin flute kora =乐器
+mana  n writing text note script document inscription draft literature =写下的 | v write type sign record note =写 | q written literary =写下来的
+yumana  n book notebook journal diary textbook =本子，书
+nawimana  n paper article publication report =论文
+wipemana  n thesis dissertation essay =毕业论文
+manapo  n page webpage chapter section column =页 
+manaye  n sheet card ticket coupon poster =一张纸
+ronapa  n letter mail email postcard =信 | v email mail =写信
+wina  n reading =读 | v read =读
+napemana  n post comment blog caption remark =留言 | v comment publish =发表 | q published =发表了的
+renapa  n list index menu inventory catalogue catalog =单子 | v list =列出
+nema  n art picture painting drawing artwork sketch design illustration =画 | v draw paint sketch illustrate design =画 | q artistic =艺术的
+rima  n photo photograph image shot exposure photographs =照片 | v photograph shoot =拍
+rimame  n photography =摄影
+rimayu  n camera =相机
+rimawi  n lens =镜头
+rorima  n video film movie footage animation clip timelapse montage documentary =会动的照片 | v film =拍视频
+yawima  n drone =无人机
+powima  n telescope microscope binoculars satellite =看远处的东西
+yowima  n computer laptop pc =电脑（暖的，能看）
+mepama  n phone telephone smartphone mobile =手机
+ripo  n screen scene =亮的那块
+mure  n internet network web net grid =网
+repo  n website homepage domain =网站
+pamana  n code software program programming app algorithm coding token =代码 | v program code encode =写代码 | q digital =数码的
+mamau  n robot agent =造出来的活物
+mawiyu  n ai artificial-intelligence chatbot =造出来的脑子
+yomema  n machine engine motor =机器 | q mechanical automatic =机器的 | a automatically =自动
+yiriro  n electricity =电 | q electric electrical electronic =电的
+
+## knowing
+nowi  n knowledge expertise awareness =知道的事 | v know recognise recognize identify =知道 | q known =知道的
+yuwi  n understanding insight =懂 | v understand grasp comprehend =懂 | q clear-minded obvious =明白
+newi  n thought idea opinion concept =想法 | v think consider suppose ponder reflect =想
+none  n trust belief faith confidence =信 | v trust believe rely depend =信 | q confident =有把握
+wipe  n study education learning training =学习 | v learn study practise practice train =学 | q educational academic scholarly =学习的
+wipa  n teaching advice =教 | v teach educate instruct advise suggest recommend guide =教
+wipape  n lesson class lecture tutorial seminar =课
+rawipe  n graduation =毕业 | v graduate =毕业
+wipepo  n school =学校
+wowipepo  n university college academy campus institute faculty department =大学
+wipemame  n diploma certificate =学位
+nawi  n research investigation analysis survey exploration =研究（顺着气味找） | v research investigate analyse analyze examine inspect =研究
+nawime  n science physics chemistry discipline =科学 | q scientific =科学的
+nunawi  n biology ecology =生物学 | q biological =生物的
+runawi  n geology geography =地质学 | q geological =地质的
+munawi  n mathematics maths math statistics =数学
+mewi  n test experiment trial exam attempt =拨一下看看 | v test experiment attempt try =试 | q experimental =试验的
+pino  n sample specimen example instance =样本 | v sample =取样
+muno  n collection =攒下的 | v collect gather-up accumulate pick-up harvest =攒
+muna  n data dataset evidence record records statistic =数据（一堆痕迹）
+mawi  n model simulation simulator =模型 | v model simulate =模拟
+were  n system framework relationship relation connection link =系统 | q systematic =成系统的
+wonewi  n theory hypothesis principle philosophy =理论
+muwi  n measurement measure estimate =量出来的 | v measure estimate weigh assess evaluate compare =量
+mupa  n number digit figure count total sum average =数 | v count number total =数
+memupa  n calculation =算 | v calculate compute =算
+yanewi  n plan strategy schedule intention goal aim purpose target =打算 | v plan arrange intend aim prepare organise organize =打算
+yamame  n project assignment mission programme =要做的大事
+nowime  n skill ability talent technique craft method methodology =本事 | q skilled technical =有本事
+yamu  n level degree extent rate intensity standard degrees =程度
+pemana  n version edition copy variant =版本 | v copy =抄
+yowome  n energy =劲头
+ninuma  n plastic plastics =塑料 | q plastic =塑料的
+pininuma  n microplastic microplastics =微塑料
+niriru  n carbon coal =碳
+nunepu  n nutrient phosphorus nitrogen fertiliser =养分
+wemaru  n chemical compound substance material pigment dye =料 | q chemical organic =化学的
+wumaru  n gas oxygen =气体
+
+## shapes and parts
+yewi  n shape form pattern outline =形状 | v form shape =成形
+pere  n circle ring loop orbit =圈 | v circle orbit =绕圈 | q round circular curled =圆
+muwire  n metre meter kilometre kilometer km mm centimetre millimetre mile inch =米（量东西的线）
+muwipi  n percent percentage proportion ratio =几分之几
+pipo  n point pixel =点
+yipi  n part piece fragment portion share segment component element =一块
+yimu  n half =一半
+pawi  n subtitle =字幕
+muri  n colour color hue =颜色 | v colour dye =上色 | q colourful colorful =花花绿绿
+riwo  n white =白 | q white pale =白
+wari  n blue indigo =蓝 | q blue =蓝
+nuri  n green =绿 | q green =绿
+nuwari  n purple violet =紫 | q purple violet pink =紫，粉
+noyori  n orange =橙 | q orange =橙
+wemu  n variety diversity mixture mix combination range =各种各样 | v mix combine blend merge =混 | q various diverse mixed =各种
+pewe  n type kind sort category style genre =种类
+ripemu  q normal common usual ordinary regular typical general =平常 | a usually normally generally typically mostly commonly =平常
+mimu  n uniqueness =独一份 | q unique special rare particular specific single individual =独一份 | a especially particularly specially =特别
+womu  n everything all everyone everybody =全部 | q all every whole each entire total both =每个，全 | a completely entirely totally fully altogether everywhere =全都
+pimu  n handful =几个 | q few several less fewer limited =少 | a rarely seldom =很少
+niwe  n other others =别的 | q other another else separate alternative =别的 | a otherwise instead apart =另外
+wewi  n match =一对 | v match resemble equal fit align =对上 | q same similar equal identical alike matching =一样
+woyu  v fill =装满 | q full crowded packed =满
+yumu  q enough sufficient adequate =够 | a enough =够
+woru  n weight mass pressure stress =分量 | q heavy massive =重
+yewu  n lightness =轻 | q lightweight light-weight =轻
+piro  q slow =慢 | v slow linger =慢下来
+pire  q short =短 | v shorten =弄短
+niwa  q dry arid =干 | v dry evaporate =晒干
+niyo  n cold chill =冷 | v cool chill =变凉 | q cold cool chilly =冷
+mona  n danger risk threat hazard =危险 | v risk threaten endanger =冒险 | q dangerous risky unsafe =危险
+yuye  n safety security shelter refuge protection =安全 | v protect guard shelter defend =护着 | q safe secure protected =安全
+yeyo  n comfort =舒服 | q comfortable cosy cozy comfy pleasant =舒服
+reyena  n attention care caution =小心 | v care tend look-after =照看 | q careful cautious =小心
+wona  n importance =要紧 | v matter =要紧 | q important significant serious crucial key critical valuable worthwhile =要紧
+nina  n mystery =没闻过的东西 | q strange weird unusual unknown foreign mysterious odd exotic unfamiliar =没闻过
+munowi  n fame =名气 | q famous popular well-known public =大家都知道
+runa  n truth reality fact =实话 | q true real actual genuine honest sure certain =真 | a really truly actually indeed honestly certainly definitely surely =真的
+niruna  n mistake error fault =错 | v err =弄错 | q wrong false incorrect fake inaccurate =错
+rune  n right =对 | q right correct accurate exact precise proper perfect ideal appropriate suitable =对 | a exactly correctly precisely properly perfectly right =正好
+nerume  n left =左边 | q left =左
+niyu  n freedom liberty independence =没有盒子 | v free release escape =放出来 | q free independent loose =自由，不要钱
+niwemi  n loneliness solitude =一个人 | q alone lonely =一个人 | a alone =独自
+nowu  q possible potential likely =说不定行 | n possibility potential =说不定的事
+niwu  q impossible unlikely =没门
+yanari  q extreme incredible amazing wonderful excellent awesome spectacular fantastic magnificent remarkable extraordinary impressive awe-inspiring stunning marvellous =了不得
+munuro  q wild crazy =野
+nepe  n preparation =准备
+yawune  n surprise shock =吓一跳 | v surprise shock astonish amaze impress =吓一跳 | q surprised surprising shocked =吓一跳
+
+## feelings
+yone  n love affection passion =疼爱 | v love adore =疼爱 | q beloved dear =心爱
+yene  n enjoyment liking =喜欢 | v like enjoy =喜欢 | q favourite favorite =最喜欢
+rone  n want desire =想要的 | v want desire =想要
+yane  n hope expectation =盼头 | v hope =盼 | q hopeful =有盼头
+niyene  n hatred dislike =讨厌 | v hate dislike =讨厌 | q annoying terrible horrible awful =讨厌
+mone  n fear worry anxiety =怕 | v fear worry dread =怕 | q afraid scared worried nervous anxious frightened =怕
+nimone  n courage bravery =胆子 | v dare =敢 | q brave bold fearless =胆子大
+yewone  n anger rage =炸毛 | q angry mad furious grumpy =炸毛
+rine  n happiness joy delight pleasure =高兴 | v rejoice excite please inspire =让人高兴 | q happy glad joyful cheerful excited delighted pleased =高兴
+rinepa  n laugh laughter joke =笑声 | v laugh joke =笑
+yewime  n smile blink =眯眼 | v smile blink wink =眯眼
+wane  n sadness sorrow grief =难过 | v grieve mourn =难过 | q sad unhappy upset =难过
+wawi  n tear =眼泪 | v cry weep =哭
+wine  n beauty charm =好看 | q beautiful pretty lovely handsome elegant scenic picturesque cute charming =好看
+niwine  q ugly =难看
+nine  n evil =坏 | v spoil =弄坏 | q bad evil mean cruel nasty =坏 | a badly =很糟
+nane  n curiosity interest =想去闻一闻 | v interest =让人好奇 | q interesting curious fascinating interested =有意思
+yayane  n pride honour honor glory =得意 | q proud =得意
+wene  n agreement deal contract =说定的事 | v agree approve =同意
+niwene  v refuse reject disagree deny =不肯
+mome  n tiredness exhaustion fatigue =困 | q tired sleepy exhausted lazy bored =困
+piyene  n patience =耐性 | q patient =耐得住
+niwome  n weakness =没劲 | q weak fragile =没劲
+wenema  n culture tradition custom civilisation civilization =一群人的习惯 | q cultural traditional =老习惯的
+rumana  n law rule regulation policy =规矩 | v rule =定规矩 | q legal official =按规矩
+wirine  n focus concentration =专心 | v focus concentrate =盯紧
+
+## directions: a cat tells them by where it is warm
+niyopo  n north northernmost =北（冷的那边） | q northern arctic polar =北边的
+yoripo  n south southernmost =南（晒得着的那边） | q southern =南边的
+yayoripo  n east =东（太阳出来的那边） | q eastern =东边的
+moyoripo  n west southwesternmost =西（太阳下去的那边） | q western =西边的
+ropona  n direction latitude longitude address coordinate =往哪边走
+wiyipo  n front =前面 | v lead direct conduct =走在前面 | q forward frontal =前面的 | a forward ahead onward =往前
+yiwapo  n bay gulf fjord strait =海湾
+yowapo  n equator tropics =最热的那一圈 | q tropical subtropical =热带的
+powopo  n hemisphere =半个地球
+
+## more doing
+romu  n addition =加上去的 | v add append =加
+pomera  v put place lay set =放
+mewa  n check =查 | v check verify =查一下
+nemewi  v guess imagine =猜 | n imagination guess =猜的
+nayumi  v borrow =借来
+noyumi  v lend =借出去
+nomoyu  n theft =偷 | v steal rob =偷
+newepa  n respect =敬 | v respect admire =敬重
+nepawo  v pray =求 | n prayer =求
+rumera  v dig =刨 | n excavation =刨
+pumera  v pour spill =倒 | q spilled spilt =洒了的
+yemera  v lick groom brush =舔 | n lick brush comb =舔
+yimera  v knock swat bat =拍 | n knock swat =拍
+rewapa  v spell =拼 | n spelling =拼
+yayeme  v fold bend curve =折 | q curved bent folded =弯
+yipume  v yawn =打哈欠 | n yawn =哈欠
+ninuyu  n prison jail cage =笼子
+ninuwo  n failure =没成 | v fail =没成
+nuwema  n marriage wedding =办喜事 | v marry =成家
+yopuma  n oven stove =灶
+wowera  v spread scatter distribute =撒开 | n distribution =撒开
+niwera  v remove delete subtract =拿掉 | n removal =拿掉
+wiwera  v filter sort-out =筛 | n filter sieve =筛子
+rumiro  v control handle manage =管着 | n control management operation =管
+nemowi  v doubt =拿不准 | n doubt uncertainty =拿不准 | q uncertain =拿不准
+nunowe  v nourish enrich =养肥
+wirowi  v zoom =拉近
+rimima  v render generate =生成 | n render rendering =生成的
+yayumi  n clone =一模一样的 | v clone =照着变一个
+porumu  v deposit =沉下来 | n sediment deposition deposit scree =沉下来的
+munopo  v pin =按住 | q pinned =按住的
+riparo  v prompt remind =提醒 | n prompt =给它的话
+nimera  v undo =拆回去
+romewi  v exercise =活动活动 | n exercise =活动活动
+
+## more things
+yorupa  n bell =铃
+nerupa  n radio podcast =会说话的盒子
+powimayu  n furniture =屋里的大家伙
+wimaru  n mirror =照得见自己的石头
+yupomo  n hall corridor lobby =走廊
+riyupo  n windowsill sill =窗台
+moruma  n carpet mat rug =垫子
+yamana  n board =板子
+repama  n rope yarn cord =毛线
+manami  n pen pencil brushpen =笔
+yirema  n needle =针
+yorema  n gun cannon =枪
+ruwama  n brick tile concrete =砖
+yewama  n soap =肥皂
+wayupo  n bath bathroom toilet litterbox =洗的地方
+powaro  n oil =油
+yupune  n cheese butter yogurt =奶做的
+yirupu  n pepper spice =辣的
+nurupu  n onion garlic =气味冲的
+rupupu  n potato carrot =土里挖的
+nepupu  n treat snack =零嘴 | v treat =给零嘴
+pupuma  n spoon fork chopstick =勺子
+renuma  n cardboard =纸板
+pipiri  n dot laser =红点（谁也没抓住过）
+yewapi  n slime snot =黏的
+yemapo  n farm ranch =养东西的地方 | v farm =养
+yepopo  n yard courtyard patio backyard =院子
+mumapo  n zoo aquarium =关动物的地方
+yiwepo  n army navy military =打架的人
+yiwemau  n soldier enemy warrior knight =打架的人
+rumamau  n police policeman officer guard judge =管规矩的
+yemomau  n god goddess deity =神
+nayomau  n ghost spirit =鬼
+wonumau  n adult grownup =大人
+puwemau  n husband wife spouse bride groom =成了家的那个
+yunumau  n* son daughter =自家的小的
+nuyumau  n* grandfather grandmother grandpa grandma granny =爸妈的爸妈
+yuromau  n* uncle aunt =爸妈的兄弟姐妹
+wipemau  n student pupil undergraduate undergrad learner freshman =学东西的
+yemamau  n farmer peasant =种地的
+wemumau  n member participant =在里头的一个
+numewemau  n vet veterinarian =猫最不想见的人
+yopumau  n cook chef =做饭的人
+nawimau  n scientist researcher =做研究的人
+manamau  n writer author poet =写东西的人
+nemamau  n artist painter designer =画画的人
+nepamau  n singer musician =唱歌的人
+romamau  n driver pilot =开车的人
+nayimau  n thief robber burglar =偷东西的
+yamumau  n mayor manager director supervisor chairman =管事的人
+powemamau  n assistant helper volunteer =打下手的
+nuyowumau  n bumblebee pollinator =毛茸茸的蜂
+romemau  n hamster gerbil =笼子里那个
+munemau  n colony herd flock =一群
+
+## more qualities
+yewo  q thick fat plump chubby =厚，胖
+wiyape  q flat level even =平
+yiyape  q rough shaggy uneven coarse =毛糙
+yirewo  q square rectangular =方 | n square rectangle =方块
+nemiru  q polite courteous =有礼貌
+ninemi  q rude impolite =没礼貌
+monemi  q shy timid =怕生
+runewe  q fair =公平 | n fairness justice =公平
+mowawi  q boring dull =没劲得想睡
+wiyewi  q plain raw =没加东西的
+yayawe  q immortal eternal =死不了 | n immortal =神仙
+wonape  q experienced =见过很多
+nawiya  q humble modest humbling =不神气
+yanewo  q epic iconic legendary =人人都认得
+yoriwo  q solar =太阳的
+noruwe  q handmade homemade =自己做的
+yemawo  q based =垫着的 | n foundation basis =垫底的
+
+## more ideas
+wunape  n distance =远近
+powaya  n altitude elevation =高度
+rowuro  n speed velocity pace =快慢
+ruyeme  n surface =面上
+wemune  n condition circumstance situation scenario context =眼下的样子
+yewenu  n character personality trait =脾气
+romine  n behaviour behavior habit =做派
+wowume  n duty responsibility role =该做的
+wepemu  n subject topic theme =说的那件事
+wewimu  n pair couple =一双
+niwewe  n difference contrast =不一样的地方
+nipawe  n misconception misunderstanding =想岔了
+nemuwi  n trick magic =戏法
+nominu  n ambition =心气
+yarowi  n realism =像真的一样
+yuyemo  n conservation =护着
+panuma  n font typeface =字样
+munewi  n awe =看呆了
+wirope  n frame =一格
+wuwame  n date =哪一天
+reyope  n calendar =日历
+yuwina  n documentation docs manual handbook guidebook =说明书
+yuwime  n user reader viewer =用的人
+yanori  n throne =高座
+puwano  n guano dung =粪
+nupeyu  n birch pine oak willow osmanthus fir =有名字的树
+yimapa  n byte =一小口数据
+yonapa  n farewell goodbye bye =再见
+wamiro  n flux =流过去的
+pumora  n export import =运出运进 | v export import =运出去
+pimayu  n installer module plugin package =装好的一包 | v install =装上
+reweye  n belt strip =带子
+yaruma  n deck railing balcony =站得高的边上
+miwime  n vibe atmosphere =气氛
+nuruyu  n flowerpot =花盆
+niyewone  v forgive =不炸毛了，原谅
+yamapa  n order command =命令 | v order command =下命令
+wumone  v scare frighten =吓唬
+runapa  v admit confess =承认
+wapupo  n bar pub =喝酒的地方
+wewemu  q double =加倍
+mepana  n print stamp patch =印子 | v print mark =印
+yapi  n tip =尖儿
+reyoru  n chain =铁链
