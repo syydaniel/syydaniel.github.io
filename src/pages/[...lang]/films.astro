@@ -69,7 +69,7 @@ const tools: [string, string, Loc][] = [
   .newest :global(.cover) { grid-row: 1 / 4; }
   .newest :global(.name) { grid-column: 2; margin-top: -.25em; font: 400 clamp(1.5rem, 2.5vw, 2.3rem)/1.22 var(--serif); letter-spacing: -.01em; }
   /* New titles arrive every day, so the small Chinese heading font cannot hold them all. */
-  html:lang(zh) .newest :global(.name) { margin-top: -.2em; font: 600 clamp(1.4rem, 2.1vw, 1.9rem)/1.4 var(--sans); letter-spacing: 0; }
+  html:lang(zh) .newest :global(.name) { margin-top: -.2em; font-family: inherit; font-weight: 600; font-size: clamp(1.4rem, 2.1vw, 1.9rem); line-height: 1.4; letter-spacing: 0; }
   .newest :global(.film .meta) { grid-column: 2; margin-top: .8rem; }
   .newest .small { grid-area: 1 / 2; align-self: end; max-width: 16rem; pointer-events: none; }
   .filter { margin-bottom: 1rem; }

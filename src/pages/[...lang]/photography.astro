@@ -21,7 +21,7 @@ const all = trips.flatMap((x) => x.shots);
     <h1>{t('Photographs', '照片')}</h1>
     <p class="lead">
       {t('Mostly animals, coastlines and things in the sky. Nearly all of it is from 2026, when I finished my thesis and went travelling. Click one to see it large.',
-        '拍得最多的是动物、海岸和天上的东西。大部分是 2026 年的，那年写完论文就到处跑。点开可以看大图。')}
+        '拍得最多的是动物、海岸和天上的东西。大部分是 2026 年写完论文以后，在外面跑的时候拍的。点开可以看大图。')}
     </p>
     <nav class="choices jump" aria-label={t('Trips', '去过的地方')}>{trips.map((x) => <a class="choice" href={`#${x.id}`}>{x.name[lang]}</a>)}</nav>
   </section>

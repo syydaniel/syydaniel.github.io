@@ -33,7 +33,7 @@ const me = shot('faroe-islands-yellow-coat');
   </section>
 
   <section class="wrap two sec">
-    <h2>{t('Where I studied', '读过的书')}</h2>
+    <h2>{t('Where I studied', '在哪儿读的书')}</h2>
     <dl>
       {degrees.map((d) => <div><dt><span class="meta">{d.when.replace('–', t('–', ' 到 '))}</span></dt><dd><h3>{d.name[lang]}</h3><p>{d.school[lang]}</p></dd></div>)}
     </dl>
