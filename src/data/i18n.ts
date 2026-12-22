@@ -281,11 +281,9 @@ export const dict: Record<string, Record<Lang, string>> = {
   'contact.channel.hint.bilibili': { en: 'The films, in full quality.', zh: '片子的高清完整版。' },
   'contact.channel.personal': { en: 'Personal', zh: '个人邮箱' },
   'contact.channel.linkedin': { en: 'LinkedIn', zh: 'LinkedIn' },
-  'contact.channel.transcript': { en: 'Transcript (PDF)', zh: '成绩单 (PDF)' },
   'contact.channel.hint.personal': { en: 'Collaborations, photo licensing, or just to say hi. Click to copy.', zh: '合作、用图，或者打个招呼。点一下就复制。' },
   'contact.copied': { en: 'Copied', zh: '已复制' },
   'contact.channel.hint.linkedin': { en: 'Where I have studied and worked.', zh: '读过的书、做过的事都在上面。' },
-  'contact.channel.hint.transcript': { en: 'Grades from Wageningen, updated as they come in.', zh: '瓦大的成绩，出一门更新一门。' },
   'contact.based': { en: 'Based in', zh: '在' },
   'contact.current': {
     en: 'MSc, Wageningen University · Looking for a PhD position',
