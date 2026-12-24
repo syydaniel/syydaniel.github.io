@@ -1,7 +1,16 @@
 {
-  "fetched": "2026-12-23T12:19:57.646Z",
+  "fetched": "2026-12-24T12:28:51.835Z",
   "mid": 437321627,
   "archives": [
+    {
+      "bvid": "BV1z4U1zwE7i",
+      "title": "AI 越改越差，怎么回到刚才那一版？16 分钟看懂 Git 和 GitHub",
+      "pubdate": 1798084608,
+      "duration": 941,
+      "pic": "https://i1.hdslb.com/bfs/archive/bdc2f4e8f1d2a490b38ffc700f195e71ada8a7fb.jpg",
+      "desc": "用 AI 改东西，最怕的就是越改越差，想回到刚才那一版，却怎么也找不回来了。这期我用一座玻璃球里的小镇来讲 Git 和 GitHub：满意了就封一颗玻璃球，一颗接一颗放进河里，想回哪一版就回哪一版；想试新样子就分一条岔路，几个 AI 一起开工也不会互相踩脚。整期不用写代码，也不用背命令，最后有五句话可以直接说给 AI agent 听，还有三件事要让它停下来先问你，都放在置顶评论里了；一步一步照着做的图文版在我的专栏里。片中的小镇是为这期做的演示项目，每一版都是真实的 Git 提交，配音是我本人声音的克隆；",
+      "view": 245
+    },
     {
       "bvid": "BV1r7UCz8EPp",
       "title": "11%的概率，这次你去了德国读博，星期天连锤子都得休息",
@@ -9,7 +18,7 @@
       "duration": 363,
       "pic": "https://i1.hdslb.com/bfs/archive/d707d4aca11699f4b4aaeafc970d17f7b942ce59.jpg",
       "desc": "教授只给了你一个旧指南针。针还在晃，你就急着指：“这边是南！”后来火车晚点了五十分钟，楼下的老太太又叫你放下锤子，屋里静下来，你才听见一直听不见的东西。再后来，为了一只腿上一红两黄的知更鸟，你搬了把椅子，坐在门口等。你上一次安安静静地等一样东西，是什么时候？",
-      "view": 31
+      "view": 709
     },
     {
       "bvid": "BV1r7UCz8EiW",
@@ -18,7 +27,7 @@
       "duration": 350,
       "pic": "https://i0.hdslb.com/bfs/archive/2c186cc547c45467319db64eb1f8c7f9e2d131ef.jpg",
       "desc": "报到那天，教授还给你一页改满红笔的稿子，上面别着一张折好的便条。你没敢看，塞进了抽屉。很多年以后，它自己掉了出来。你上一次说“挺好的”，是真的吗？",
-      "view": 136
+      "view": 755
     },
     {
       "bvid": "BV1z7UCz8EyV",
@@ -27,7 +36,7 @@
       "duration": 311,
       "pic": "https://i0.hdslb.com/bfs/archive/423833ac276072b93744c858e81c5d59db8419a5.jpg",
       "desc": "咖啡桌边空着一把椅子，立着一块看不懂的牌子。你端着杯子站了一年多，才查明白那两个词是什么意思。你刚到一个新地方的时候，是谁先叫你坐下的？",
-      "view": 508
+      "view": 670
     },
     {
       "bvid": "BV1jKUyzoEJj",
@@ -36,7 +45,7 @@
       "duration": 99,
       "pic": "https://i1.hdslb.com/bfs/archive/7d690821a88c3dd5efa088cf46ee6eb5ab0d9ee8.jpg",
       "desc": "现在的 Opus 5.6，不单单是自己写代码的能力强，调用工具的能力也强了许多。这条“十万只鹈鹕测试”，就是让它结合我电脑里现成的资源，从分镜一路做到成片：大部分时间开 Extra 档，前后花了约 7 小时 40 分，用掉约 1.01 亿 token（其中约 9700 万是反复读取上下文的缓存，真正写出来的约 77 万），调用工具 600 多次。画面没有用视频生成模型，是它照着我本地的一份真实感渲染 skill，用 three.js 和自己写的着色器，把鹈鹕、自行车、海水和山一样一样建出来，再用 Node",
-      "view": 667
+      "view": 833
     },
     {
       "bvid": "BV1pKSwzDEtL",
@@ -45,7 +54,7 @@
       "duration": 318,
       "pic": "https://i2.hdslb.com/bfs/archive/3a25e46a6c9980de1cf5d20c994f56e6ca19edea.jpg",
       "desc": "投了十二所学校，十一所说“很遗憾”。最后一所没问成绩，只问了你一个问题：一只比一节五号电池还轻的小鸟，凭什么飞那么远？你最难的那段日子，谁帮过你一把？",
-      "view": 724
+      "view": 860
     },
     {
       "bvid": "BV1jvUszKEna",
@@ -54,7 +63,7 @@
       "duration": 893,
       "pic": "https://i1.hdslb.com/bfs/archive/840732f081498ae5b4173504ac5859bf2209f603.jpg",
       "desc": "问 AI 我们将迎来怎样的 2027，它说：一个伟大的时代，就是让每一个平凡的理想，都有地方停靠的时代。",
-      "view": 2446
+      "view": 2850
     },
     {
       "bvid": "BV1khmozNEjX",
@@ -63,7 +72,7 @@
       "duration": 907,
       "pic": "https://i0.hdslb.com/bfs/archive/4d82fced8ddba14728d251f8fc4cfeacea1afd83.jpg",
       "desc": "网上教的 AI 搞钱办法，照着做到底能不能赚到钱？我把 B 站播放量最高的 163 个 AI 搞钱视频挨个翻了一遍。",
-      "view": 1272
+      "view": 1419
     },
     {
       "bvid": "BV15XUcziEAM",
@@ -72,7 +81,7 @@
       "duration": 667,
       "pic": "https://i0.hdslb.com/bfs/archive/935e42d2de5245ec60d64c6a615155354a1fbe76.jpg",
       "desc": "两年前的八月十二日，我在荷兰开始了这段旅程；两年后的八月十二日，我站在西班牙的高原上，看月亮一点一点吞没太阳。谢谢这两年遇见的每一个人，我们 2027 年再见。",
-      "view": 393
+      "view": 401
     },
     {
       "bvid": "BV1VeCZz7EfJ",
@@ -81,7 +90,7 @@
       "duration": 481,
       "pic": "https://i2.hdslb.com/bfs/archive/9a95f0776ac21ff1ea11f0be30d2e46c200226c9.jpg",
       "desc": "很多人问我，这些 skill 到底是怎么来的。这期把我养 skill 的整个过程从头讲一遍。",
-      "view": 1042
+      "view": 1134
     },
     {
       "bvid": "BV1XwywzREDg",
@@ -90,7 +99,7 @@
       "duration": 273,
       "pic": "https://i2.hdslb.com/bfs/archive/42399f45ae5a7ede3fa50dc41ab4f60dacb0605f.jpg",
       "desc": "这首歌写给梁杰财，也写给每一个只想平安回家的普通人。不要仇恨，要真相，要问责，要正义。",
-      "view": 336
+      "view": 341
     },
     {
       "bvid": "BV1q2CozJEjV",
@@ -99,7 +108,7 @@
       "duration": 374,
       "pic": "https://i0.hdslb.com/bfs/archive/0997230f8bab9b78dc92f998d3427a1b5c519090.jpg",
       "desc": "一百多年里，每一次不公之后，海外华人做了什么？打官司、集体拒签、参军换选票，一年一年追讨道歉。",
-      "view": 309
+      "view": 313
     },
     {
       "bvid": "BV1RZC4z8EMP",
@@ -108,7 +117,7 @@
       "duration": 822,
       "pic": "https://i1.hdslb.com/bfs/archive/2fedf7df7511f829957d8c66acb0b9778e1a97a8.jpg",
       "desc": "那一晚发生了什么，法律能给出什么样的结果，又为什么这么多人说“我们都是梁杰财”？",
-      "view": 338
+      "view": 342
     },
     {
       "bvid": "BV1p4C8zEEJk",
@@ -117,7 +126,7 @@
       "duration": 1516,
       "pic": "https://i2.hdslb.com/bfs/archive/e02ecd4cea49b03492ab19c69865bb505fa8c8dd.jpg",
       "desc": "在自己电脑上克隆自己的声音，跟着做一遍就行：录音、两轮盲选、生成配音、音色后期，声音不用上传。",
-      "view": 3659
+      "view": 3778
     },
     {
       "bvid": "BV1XpkRzPE4h",
@@ -126,7 +135,7 @@
       "duration": 97,
       "pic": "https://i1.hdslb.com/bfs/archive/4dd9e576f998fbdec20ca8b00112dcda0dd663cb.jpg",
       "desc": "无需多言，这才是真正的鹈鹕测试！！10000只鹈鹕相约巴音布鲁克。Happywan 视频模型生成测试。欢迎交流。",
-      "view": 3352
+      "view": 3360
     },
     {
       "bvid": "BV1GJkXzbEhK",
@@ -135,7 +144,7 @@
       "duration": 274,
       "pic": "https://i2.hdslb.com/bfs/archive/2d89de7167709a06a256d2a29be3691edd0fe4f2.jpg",
       "desc": "2026 年的十大流行语，差不多一半都和 AI 有关。这期就借这十个词，聊聊这一年 AI 把我们说话的方式改了多少。",
-      "view": 820
+      "view": 836
     },
     {
       "bvid": "BV1YcCNzFEpi",
@@ -144,7 +153,7 @@
       "duration": 489,
       "pic": "https://i0.hdslb.com/bfs/archive/ad99ebac0c718d1c0a43905a444a4485a26a5f3f.jpg",
       "desc": "同一段雨夜画面，只铺一首配乐，和把人声、配乐、音效、环境声四层都配上，听起来是两回事。这期一层一层放给你听。",
-      "view": 2726
+      "view": 2811
     },
     {
       "bvid": "BV1rZCczvEky",
@@ -153,7 +162,7 @@
       "duration": 256,
       "pic": "https://i1.hdslb.com/bfs/archive/39f3e11668c9ac276b768834a774f9defc153734.jpg",
       "desc": "一篇五页的数学论文，一则要求更换加密的通知，这一周让最聪明的两拨人都坐不住了。花五分钟讲清楚它们说了什么、还有哪些没被确认。",
-      "view": 756
+      "view": 765
     },
     {
       "bvid": "BV1nWkhzjEBT",
@@ -162,7 +171,7 @@
       "duration": 824,
       "pic": "https://i0.hdslb.com/bfs/archive/cd742b6f5df102da83fdd52eaf0d437ad45b1442.jpg",
       "desc": "一个只会写字的模型，为什么能做出视频？从几十秒的小动画到十几分钟的长片，这期一次讲清楚。",
-      "view": 7187
+      "view": 7384
     },
     {
       "bvid": "BV1x412zgEmr",
@@ -171,7 +180,7 @@
       "duration": 1019,
       "pic": "https://i0.hdslb.com/bfs/archive/16b86ee6e0342be26666af1b3991ced326a3eb61.jpg",
       "desc": "人类一直担心自己造的东西有一天会压过自己，这两年，写下年份的人换成了正在造 AI 的人。当 AI 开始参与造下一代 AI，我们还看得懂吗？",
-      "view": 759
+      "view": 766
     },
     {
       "bvid": "BV1f2krzgE6o",
@@ -180,7 +189,7 @@
       "duration": 8956,
       "pic": "https://i1.hdslb.com/bfs/archive/130aa79cbbde376071505bd9256f615060a340ac.jpg",
       "desc": "WorkBuddy 入门课第 1 章「快速上手」，一共 17 节，每节 6 到 16 分钟。前 8 节把它装好、用顺：看电脑能不能用、去官网下载安装、改成中文、登录、认识界面、把字调大、领免费积分、看懂模型和倍率。后 9 节开始让它干活：第一次派活、说需求的四句话、停下改口和找回，再用它真做 5 件事——零散笔记变正式通知、整理下载文件夹、出游攻略、一个月的开支汇总、今日计划，最后算一遍整章花了多少积分。",
-      "view": 419
+      "view": 421
     },
     {
       "bvid": "BV1LW1RzLEMW",
@@ -189,7 +198,7 @@
       "duration": 196,
       "pic": "https://i1.hdslb.com/bfs/archive/88f9eccb394f95c4176c90930994bcd37e953b08.jpg",
       "desc": "老杭州真的是这样，我有证据！",
-      "view": 191
+      "view": 195
     },
     {
       "bvid": "BV1sA1RzfEg9",
@@ -198,7 +207,7 @@
       "duration": 197,
       "pic": "https://i0.hdslb.com/bfs/archive/fc1507945c357b5e08ba77fbc30854436d85ceb4.jpg",
       "desc": "有没有杭州人出来说说是不是这样的？",
-      "view": 228
+      "view": 230
     },
     {
       "bvid": "BV14i1XztEtZ",
@@ -207,7 +216,7 @@
       "duration": 345,
       "pic": "https://i1.hdslb.com/bfs/archive/3f94f3635960ca8cd3f0f65cf976012653be5e2b.jpg",
       "desc": "教育部办公厅印发了《中小学生人工智能素养框架（2026年版）》。一份讲 AI 的文件，为什么反复强调“人要怎么想”，家里有孩子的又可以怎么做？",
-      "view": 978
+      "view": 1001
     },
     {
       "bvid": "BV1gf12zEEhs",
@@ -216,7 +225,7 @@
       "duration": 876,
       "pic": "https://i1.hdslb.com/bfs/archive/57cf01ae8ce426256d00f8a21166c2a6551de098.jpg",
       "desc": "为了去掉稿子里的 AI 味，我前前后后改了十几期视频的稿子。这期讲讲 AI 味是从哪来的，又藏在哪些地方。",
-      "view": 14841
+      "view": 15424
     },
     {
       "bvid": "BV12C13zrEPp",
@@ -225,7 +234,7 @@
       "duration": 877,
       "pic": "https://i1.hdslb.com/bfs/archive/83fa344b943597edd075450a013ad7431cc32f15.jpg",
       "desc": "一条推送说 OpenAI 发布了新模型，一条说刚果（金）出现了埃博拉疫情，你会先点哪个？AI 让世界加速的时候，世界的分化可能也在跟着加速。",
-      "view": 8046
+      "view": 8159
     },
     {
       "bvid": "BV1GU1gzJEEv",
@@ -234,7 +243,7 @@
       "duration": 262,
       "pic": "https://i0.hdslb.com/bfs/archive/e0b76613a336343d085b9f39e79559debc5c8428.jpg",
       "desc": "沿着北纬 30 度取真实的海拔，让 AI 把这一路的高低起伏写成一首曲子。",
-      "view": 474
+      "view": 480
     },
     {
       "bvid": "BV1q518z5EPY",
@@ -243,7 +252,7 @@
       "duration": 901,
       "pic": "https://i1.hdslb.com/bfs/archive/71602b00e4a2a3220678d7d326a8aaf0e7d2ef23.jpg",
       "desc": "假设每个月无条件给你一万块，一直给到老。周一早上七点半，闹钟响了，你会把它关掉吗？",
-      "view": 514
+      "view": 524
     },
     {
       "bvid": "BV17K1xzPEzP",
@@ -252,7 +261,7 @@
       "duration": 176,
       "pic": "https://i1.hdslb.com/bfs/archive/5c6b289452b9bb75d2a6e7172f8c0c2dd772a41c.jpg",
       "desc": "平安夜，大肥鱼把电饭煲往插线板上一插，整座城的灯全灭了。片中打 ✗ 的都是反面示范，请勿模仿。",
-      "view": 325
+      "view": 330
     },
     {
       "bvid": "BV1AhySz3EP3",
@@ -261,7 +270,7 @@
       "duration": 534,
       "pic": "https://i0.hdslb.com/bfs/archive/269afc2887eb6be3d6869c88e4dd09c534d0d4d6.jpg",
       "desc": "修仙原理课第四课，储物袋：巴掌大的口袋，凭什么塞得下一座山，又为什么装不了活物？",
-      "view": 336
+      "view": 337
     },
     {
       "bvid": "BV1EBySziEPY",
@@ -270,7 +279,7 @@
       "duration": 327,
       "pic": "https://i2.hdslb.com/bfs/archive/86aacd76e0977ba8da5a913c5f6a0e738b9fe6ca.jpg",
       "desc": "修仙原理课第三课，传送阵：把空间对折，为什么路一点没变短？没有锚的单向阵，为什么总把人扔到别处？",
-      "view": 257
+      "view": 258
     },
     {
       "bvid": "BV1o6ySzPEXJ",
@@ -297,7 +306,7 @@
       "duration": 807,
       "pic": "https://i2.hdslb.com/bfs/archive/ff97d2df9883fcae05e1f3569a3b5c448657ece8.jpg",
       "desc": "最近全民都在纯过日子，可读博从头到尾就是一个远远的目标。我们为什么心甘情愿把日子押到以后，读博的人又可以怎么过日子？",
-      "view": 441
+      "view": 449
     },
     {
       "bvid": "BV1JWyuz9EJq",
@@ -315,7 +324,7 @@
       "duration": 983,
       "pic": "https://i0.hdslb.com/bfs/archive/3908bc3f523213b9ac957dc41aed031526c89d8c.jpg",
       "desc": "小卡是我片子里那个方脑袋小机器人。这期讲它怎么从纸上的小人一步步长成现在这样，又怎么拿代码一块块拼出来。",
-      "view": 1679
+      "view": 1691
     },
     {
       "bvid": "BV1kByhzXEAV",
@@ -324,7 +333,7 @@
       "duration": 299,
       "pic": "https://i0.hdslb.com/bfs/archive/6b2a28420be0d064db81101cce8b5b0eacc067b2.jpg",
       "desc": "修仙原理课第一课，雷劫：劫云为什么会转成漩涡，雷落之前头发为什么会竖，护法又为什么要站远？",
-      "view": 467
+      "view": 468
     },
     {
       "bvid": "BV1P8ybzHEvi",
@@ -333,7 +342,7 @@
       "duration": 575,
       "pic": "https://i1.hdslb.com/bfs/archive/43eddbeec9a962e69729e71853247a07e6b46c11.jpg",
       "desc": "一句话让 AI 画一只骑自行车的鹈鹕，四个模型各跑三遍，十二只全部朝右骑。这一句话，到底测出了什么？",
-      "view": 1000
+      "view": 1014
     },
     {
       "bvid": "BV12sybz9EhH",
@@ -342,7 +351,7 @@
       "duration": 103,
       "pic": "https://i1.hdslb.com/bfs/archive/9d51df9f3740e1a24aa627807d12979c824b6c4e.jpg",
       "desc": "没有用任何视频生成模型：画面是 AI agent 写的代码，素材图也是它写提示词生成的，最后由我来剪。",
-      "view": 1107
+      "view": 1108
     },
     {
       "bvid": "BV1LTsq68En9",
@@ -351,7 +360,7 @@
       "duration": 681,
       "pic": "https://i1.hdslb.com/bfs/archive/f8464aa5c93bd604091dab587d6e3d748ea76e2d.jpg",
       "desc": "BLG 先输一局还能翻盘，那要是先输掉的，是读博的整整三年呢？这期聊沉没成本，也琢磨几个判断该走还是该留的土办法。",
-      "view": 338
+      "view": 353
     },
     {
       "bvid": "BV1dish6LEmu",
@@ -369,7 +378,7 @@
       "duration": 605,
       "pic": "https://i2.hdslb.com/bfs/archive/100dcab633ad35e9cfa7ceb4afa516e5cff2928f.jpg",
       "desc": "GTA6 八十个小时，大家刷得心甘情愿；读博同样又难又长，怎么刷一天就想删号？这期借几条游戏设计的老道理聊聊。",
-      "view": 515
+      "view": 537
     },
     {
       "bvid": "BV1iXsD6KEgT",
@@ -378,7 +387,7 @@
       "duration": 1069,
       "pic": "https://i2.hdslb.com/bfs/archive/bcbe63ef63ac544f0f6351d745f4e11f4415cbd3.jpg",
       "desc": "从改文案、配音、配乐、画面到混音出片，我把现在做视频用的整套工作流做成了一个开源 skill，叫“剧组”。\nhttps://github.com/syydaniel/juzu",
-      "view": 5229
+      "view": 5253
     },
     {
       "bvid": "BV1fbsk6SERa",
@@ -387,7 +396,7 @@
       "duration": 848,
       "pic": "https://i0.hdslb.com/bfs/archive/741e04c161a3ab870d64718702b828fdc0317569.jpg",
       "desc": "上一期的火车大家说像玩具，这次把“真实感开关”改成第二版，再实测三次，也讲讲它没做好的地方。",
-      "view": 2227
+      "view": 2232
     },
     {
       "bvid": "BV1sdsK6xEMu",
@@ -396,16 +405,7 @@
       "duration": 526,
       "pic": "https://i2.hdslb.com/bfs/archive/9405249e3cdad84b6e82237869826d4162bda56b.jpg",
       "desc": "给它一条视频，它会判断每个镜头是实拍、AI 生成还是代码画的。我做了两条有标准答案的样片考它，有对有错。",
-      "view": 2269
-    },
-    {
-      "bvid": "BV16JsP6GEEj",
-      "title": "【Skill 的真实测评 01】实际操作：如何使用「真实感开关」让 AI 帮你画出超绝真实画面",
-      "pubdate": 1794825142,
-      "duration": 453,
-      "pic": "https://i0.hdslb.com/bfs/archive/aa6f48011aa4fe88fb64cac10fc2b8038809ad62.jpg",
-      "desc": "我只敲了一句话：清晨的雪原，一列蒸汽火车开过铁桥。之后没再碰键盘，看看 AI agent 自己能画成什么样。",
-      "view": 1279
+      "view": 2282
     }
   ]
 }
